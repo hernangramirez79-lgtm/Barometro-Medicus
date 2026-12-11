@@ -191,7 +191,7 @@ const CARDS=[
 const AGENDA=[[5,"Check-in","Una palabra para resumir tu 2026."],[5,"Presentar el barómetro","Explicar las cartas y los colores."],[10,"Votación","Cada uno vota su equipo desde el celu o la PC."],[5,"Mostrar resultados","Primera lectura en silencio: ¿qué sorprende?"],[25,"Conversar","Las 3 cartas con más colorado y amarillo: ¿qué pasa?, ¿qué lo haría verde?"],[8,"Acciones 2027","Una o dos acciones concretas con responsable."],[2,"Cierre","Agradecer el año y leer los mensajes."]];
 const LAB={g:"Verde",y:"Amarillo",r:"Colorado"};
 /* Pegá acá la URL de tu Apps Script (termina en /exec) */
-const API="https://script.google.com/macros/s/AKfycbzxJuADhHNkWn6SkW43f-pL5wJzx1ZXHbCQGHK8BFINHDhF5TgMI8tYSqEOpOLa9xFR/exec";
+const API="PEGAR_URL_DEL_APPS_SCRIPT";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ss=(o)=>({get(k){try{return o.getItem(k)}catch(e){return null}},set(k,v){try{o.setItem(k,v)}catch(e){}}});
@@ -299,7 +299,7 @@ const note=t=>$("ownerNote").textContent=t;
 async function facCall(body){try{await call(body)}catch(err){note(err.message==="Failed to fetch"?"Sin conexión, reintentá.":err.message)}}
 $("pinForm").addEventListener("submit",async e=>{e.preventDefault();pin=$("pin").value.trim();
   try{await call({op:"login"});sess.set("bar.pin",pin);$("pin").value=""}catch(err){pin="";note(err.message)}});
-$("revealBtn").addEventListener("click",()=>facCall({op:"reveal",value:!cfg.reveal}));
+$("revealBtn").addEventListener("click",async()=>{const show=!cfg.reveal;await facCall({op:"reveal",value:show});if(show&&cfg.reveal)location.hash="resultados"});
 let armed=false;
 $("roundBtn").addEventListener("click",()=>{if(!armed){armed=true;$("roundBtn").textContent="¿Seguro? Tocá de nuevo";setTimeout(()=>{armed=false;$("roundBtn").textContent="Nueva ronda"},4000);return}
   armed=false;$("roundBtn").textContent="Nueva ronda";facCall({op:"round"})});
