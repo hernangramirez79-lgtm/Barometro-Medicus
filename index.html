@@ -334,7 +334,7 @@ const AGENDA=[[7, "Bienvenida y check-in", "Una palabra para resumir tu 2026.", 
 const VN={portada:"Agenda",votar:"Votar",resultados:"Resultados",debatir:"Debatir",facilitador:"Facilitador"};
 const LAB={g:"Verde",y:"Amarillo",r:"Colorado"};
 /* Pegá acá la URL de tu Apps Script (termina en /exec) */
-const API="PEGAR_URL_DEL_APPS_SCRIPT";
+const API="https://script.google.com/macros/s/AKfycbzxJuADhHNkWn6SkW43f-pL5wJzx1ZXHbCQGHK8BFINHDhF5TgMI8tYSqEOpOLa9xFR/exec";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ss=(o)=>({get(k){try{return o.getItem(k)}catch(e){return null}},set(k,v){try{o.setItem(k,v)}catch(e){}}});
