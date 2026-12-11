@@ -23,11 +23,36 @@ input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;border:2px s
 </style>
 </head>
 <body>
+<style>
+#fbar{position:sticky;top:0;z-index:20;background:#152238;color:#fff}
+#fbar .in{max-width:1240px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.clk{font-size:clamp(34px,5vw,46px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1;min-width:3.3em}
+.clk.warn{color:#ffb400}.clk.over{color:#ff9c8f}
+.bn{flex:1 1 220px}.bn b{display:block;font-size:18px}.bn small{display:block;color:#b5c3d6;font-size:14px}
+.vc{font-size:15px;font-weight:600;background:#22324d;border-radius:99px;padding:8px 14px}
+.vc.full{background:#00a05a}
+#fbar button{background:transparent;color:#fff;border-color:#4b5d78;min-width:44px}
+#fbar button.go{background:var(--b);border-color:var(--b);font-weight:600}
+.pgb{height:5px;background:#22324d}.pgb i{display:block;height:5px;background:var(--cel);width:0;transition:width .3s}
+.toast{max-width:1240px;margin:0 auto;padding:0 16px 10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-weight:600}
+</style>
+<div id="fbar" hidden>
+  <div class="in">
+    <div class="clk" id="clk">90:00</div>
+    <div class="bn"><b id="bName">Retro sin iniciar</b><small id="bNext">1 h 30 min · 10 bloques</small></div>
+    <span class="vc" id="vCount" hidden></span>
+    <button type="button" id="bPrev" aria-label="Bloque anterior">◀</button>
+    <button type="button" class="go" id="bPlay">Iniciar</button>
+    <button type="button" id="bNextBtn">Siguiente ▶</button>
+  </div>
+  <div class="toast" id="toast" hidden><span>Votaron todos.</span><button type="button" class="go" id="toastGo">Pasar a lectura de resultados</button></div>
+  <div class="pgb"><i id="pgb"></i></div>
+</div>
 
 <style>
 header{padding:28px 0 0}
 .top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
-.metro{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:26px 0 0;padding:0}
+.metro{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:26px 0 0;padding:0}
 .metro::before{content:"";position:absolute;left:0;right:0;top:15px;height:8px;background:var(--cel);border-radius:4px}
 .metro a{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;color:var(--ink);text-decoration:none;font-weight:600;padding-bottom:14px;min-height:44px}
 .metro a::before{content:"";width:30px;height:30px;border-radius:50%;background:var(--bg);border:6px solid var(--ink);z-index:1}
@@ -43,7 +68,8 @@ header{padding:28px 0 0}
     </div>
     <span class="state" id="conn">Conectando…</span>
   </div>
-  <nav class="metro" aria-label="Secciones">
+  <nav class="metro" id="nav" aria-label="Secciones" hidden>
+    <a href="#portada" data-v="portada">Agenda</a>
     <a href="#votar" data-v="votar">Votar</a>
     <a href="#resultados" data-v="resultados">Resultados</a>
     <a href="#debatir" data-v="debatir">Debatir</a>
@@ -79,7 +105,58 @@ main{padding:12px 0 60px}
 .send textarea{flex:1 1 280px;min-height:44px;resize:vertical}
 </style>
 <main class="wrap">
+<style>
+.agd{list-style:none;padding:0;margin:18px 0 0;display:flex;flex-direction:column;gap:8px}
+.agd button{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:14px;align-items:center;text-align:start;padding:12px 16px;background:var(--card);border-color:transparent}
+.agd .n{width:36px;height:36px;border-radius:50%;border:4px solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800}
+.agd b{display:block;font-size:18px}.agd small{display:block;color:var(--mut);font-size:15px}
+.agd .vw{font-size:14px;color:var(--mut)}.agd .m{font-weight:800;font-size:18px;text-align:end;min-width:3.5em}
+.agd .done{opacity:.55}.agd .done .n{background:var(--ink);color:var(--bg)}
+.agd .cur{border-color:var(--b);background:color-mix(in srgb,var(--b) 10%,var(--bg))}.agd .cur .n{border-color:var(--b);background:var(--b);color:#fff}
+@media(max-width:600px){.agd button{grid-template-columns:40px minmax(0,1fr) auto}.agd .vw{display:none}}
+.setup{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:18px}
+.setup label{display:flex;gap:10px;align-items:center;font-weight:600}.setup input{width:6em}
+.vp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center;background:var(--card);border-radius:18px;padding:24px;margin-bottom:24px}
+#qr{background:#fff;padding:12px;border-radius:12px;width:264px;height:264px}
+#qr img,#qr canvas{display:block;width:240px;height:240px}
+.vp .big{font-size:clamp(56px,9vw,96px);font-weight:800;line-height:1}
+.vp .url{font-size:18px;font-weight:600;word-break:break-all;color:var(--b)}
+@media(max-width:700px){.vp{grid-template-columns:minmax(0,1fr)}}
+.done{background:var(--card);border-radius:18px;padding:32px 24px;text-align:center;margin-top:12px}
+.done .ok{width:64px;height:64px;border-radius:50%;background:var(--g);color:#fff;font-size:36px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+</style>
+<section id="v-portada" hidden>
+  <p class="muted" style="margin:0 0 4px">Agenda de la retro · 1 h 30 min</p>
+  <h2>De qué vamos a hablar hoy</h2>
+  <ol class="agd" id="agd"></ol>
+  <div class="setup">
+    <label for="expected">Participantes esperados <input id="expected" type="number" min="0" max="99" inputmode="numeric" placeholder="12"></label>
+    <span class="muted small" id="pNote"></span>
+  </div>
+</section>
 <section id="v-votar">
+  <div id="votePanel" hidden>
+    <div class="vp">
+      <div id="qr" aria-label="Código QR para votar"></div>
+      <div>
+        <p class="muted" style="margin:0">Escaneá el QR o entrá a</p>
+        <p class="url" id="voteUrl"></p>
+        <div class="big" id="vpCount">0</div>
+        <p class="muted" style="margin:4px 0 0;font-size:18px" id="vpSub">votaron</p>
+        <p class="muted small" id="vpTeams" style="margin-top:8px"></p>
+      </div>
+    </div>
+    <button type="button" id="selfVote">Votar yo también</button>
+  </div>
+  <div id="done" hidden>
+    <div class="done">
+      <div class="ok" aria-hidden="true">✓</div>
+      <h2>¡Listo, tu voto quedó guardado!</h2>
+      <p class="muted" style="font-size:18px;margin:10px 0 18px" id="doneSub">Mirá la pantalla compartida.</p>
+      <button type="button" id="editVote">Cambiar mis votos</button>
+    </div>
+  </div>
+  <div id="voteForm">
   <h2>¿De qué equipo sos?</h2>
   <div class="teams" id="teams"></div>
   <div id="cardsBox" hidden>
@@ -100,6 +177,7 @@ main{padding:12px 0 60px}
       <span class="muted small" id="prog"></span>
       <button class="pri" id="sendBtn">Enviar votos</button>
     </div>
+  </div>
   </div>
 </section>
 
@@ -211,12 +289,6 @@ ol.qs{margin:12px 0 0;padding-inline-start:1.3em;display:flex;flex-direction:col
 <style>
 .fgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;margin-top:16px}
 @media(max-width:800px){.fgrid{grid-template-columns:minmax(0,1fr)}}
-.timer{font-size:clamp(56px,10vw,96px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-.timer.over{color:#c77d00}
-ol.ag{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-direction:column;gap:6px}
-ol.ag button{width:100%;display:grid;grid-template-columns:4em minmax(0,1fr);text-align:start;gap:10px;align-items:start}
-ol.ag button[aria-pressed=true]{border-color:var(--b);background:color-mix(in srgb,var(--b) 10%,var(--bg))}
-ol.ag small{display:block;color:var(--mut);font-size:14px}
 .ctl{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
 .live{display:flex;gap:28px;flex-wrap:wrap}
 .live b{font-size:32px;font-weight:800;display:block;line-height:1}
@@ -225,13 +297,7 @@ form.add input:first-child{grid-column:1/-1}
 </style>
 <section id="v-facilitador" hidden>
   <h2>Vista de facilitador</h2>
-  <p class="muted" style="margin:6px 0 0">Agenda de 60 minutos. Tocá un paso para arrancar su temporizador.</p>
   <div class="fgrid">
-    <div>
-      <div class="timer" id="timer">00:00</div>
-      <p id="stepNow" class="muted" style="margin:6px 0 0">Ningún paso en curso</p>
-      <ol class="ag" id="agenda"></ol>
-    </div>
     <div>
       <form class="add" id="pinForm" style="margin-bottom:18px"><input id="pin" type="password" autocomplete="current-password" placeholder="PIN del facilitador" style="grid-column:auto"><button class="pri">Entrar</button></form>
       <h3>Votación en vivo</h3>
@@ -241,32 +307,34 @@ form.add input:first-child{grid-column:1/-1}
         <button id="roundBtn">Nueva ronda</button>
       </div>
       <p class="muted small" id="ownerNote">Ingresá el PIN para mostrar resultados, abrir rondas y cargar acciones.</p>
-      <div class="sec" style="margin-top:24px">
-        <h3>Acciones para 2027</h3>
-        <form class="add" id="addAct">
-          <input id="aText" required maxlength="200" placeholder="Acción concreta">
-          <input id="aWho" maxlength="60" placeholder="Responsable">
-          <select id="aTeam"><option>Ambos</option><option>Canales Digitales</option><option>Asociados</option></select>
-          <button class="pri" style="grid-column:1/-1">Agregar acción</button>
-        </form>
-        <ul class="acts" id="actsFac"></ul>
-      </div>
+    </div>
+    <div>
+      <h3>Acciones para 2027</h3>
+      <form class="add" id="addAct">
+        <input id="aText" required maxlength="200" placeholder="Acción concreta">
+        <input id="aWho" maxlength="60" placeholder="Responsable">
+        <select id="aTeam"><option>Ambos</option><option>Canales Digitales</option><option>Asociados</option></select>
+        <button class="pri" style="grid-column:1/-1">Agregar acción</button>
+      </form>
+      <ul class="acts" id="actsFac"></ul>
     </div>
   </div>
 </section>
 <p class="muted small" style="margin-top:40px">Cartas: creación original de Jimmy Janlén (Crisp), traducidas y extendidas por Damián Buonamico (Kleer).</p>
 </main>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 {
 const TEAMS=["Canales Digitales","Asociados"];
 const CARDS=[["c1", "Confianza", "Tenemos el coraje de ser honestos con los demás. Nos sentimos cómodos participando en discusiones y conflictos constructivos.", "Rara vez decimos lo que pensamos. Preferimos evitar el conflicto y no exponernos."], ["c2", "Colaboración intra-equipo", "Trabajamos en equipo. Intercambiamos conocimientos, puntos de vista e ideas dentro del equipo.", "Nuestro trabajo es individual. Colaboramos poco o nada dentro del equipo."], ["c3", "Feedback", "Nos damos retroalimentación regularmente sobre aspectos positivos y también sobre aspectos a mejorar.", "Rara vez nos elogiamos unos a otros o hacemos un llamado de atención cuando alguien actúa de forma irresponsable o incumple nuestros acuerdos de trabajo."], ["c4", "Reuniones participativas", "Participamos activamente en las reuniones. Queremos estar en ellas y nos involucramos con interés en las conversaciones.", "Muchos se sienten como prisioneros en la reunión. Pocos participan en las discusiones."], ["c5", "Compromiso", "Nos comprometemos con nuestros planes y contamos con el otro para llevar a cabo las tareas asignadas. Damos lo mejor para alcanzar nuestros objetivos.", "No hay consenso real sobre nuestros objetivos. No creemos realmente en nuestro plan o no hacemos seguimiento de nuestros compromisos."], ["c6", "Mejora continua", "Nos esforzamos por descubrir mejores formas de trabajo como equipo. Nos interesa saber si estamos mejorando.", "No ponemos énfasis en cuestionar nuestra forma de trabajo. No podemos comprobar o demostrar si estamos mejorando."], ["c7", "Responsabilidad mutua", "Nos sentimos mutuamente responsables de alcanzar nuestros objetivos. Triunfamos y fracasamos como equipo.", "Cuando fracasamos buscamos culpables. Ante los logros, se reconoce el trabajo individual por sobre el del equipo."], ["c8", "Poder", "Accionamos con diligencia ante los impedimentos y las dependencias.", "Cuando hay impedimentos o dependencias, nos limitamos a alertar del problema."], ["c9", "Orgullo", "Nos sentimos orgullosos del trabajo que hacemos y de lo que logramos.", "No nos sentimos orgullosos de nuestro ritmo de trabajo ni de la calidad de los resultados."], ["c10", "Relaciones", "Invertimos tiempo y esfuerzo en alimentar las relaciones interpersonales, dentro y fuera del equipo.", "No conocemos realmente los intereses y motivaciones de nuestros compañeros de equipo."], ["c11", "Protagonismo", "Participamos activamente en definir nuestros objetivos. Somos protagonistas de nuestro destino.", "Nos sentimos peones de ajedrez. No exigimos participar en la definición de nuestros objetivos y de nuestro destino."], ["c12", "Compartir", "Compartimos toda la información relevante que tenemos y las novedades cuando nos llegan.", "Algunos se olvidan de compartir las novedades o la información relevante. No sabemos en qué trabajan algunos."], ["c13", "Potenciarnos", "Nos interesamos por las motivaciones y el desarrollo personal de los demás. Nos apalancamos en nuestras diferencias.", "Desconocemos los intereses personales de nuestros compañeros. Tenemos problemas de colaboración por nuestras diferencias y distintos puntos de vista."], ["c14", "Lealtad", "Nadie tiene agendas ocultas. Sentimos que todos somos fieles al equipo.", "Nos sentimos un grupo de personas con objetivos distintos. La fidelidad está fuera del equipo."], ["c15", "Motivación", "Queremos genuinamente que nuestro equipo sea exitoso y triunfe.", "Venimos a trabajar en las tareas asignadas y a cumplir con la jornada laboral."], ["c16", "Integridad", "Honramos nuestros procesos y acuerdos de trabajo, incluso en los momentos difíciles.", "Nuestros acuerdos, colaboración y comunicación decaen cuando estamos bajo presión."], ["c17", "Clima laboral", "Nos divertimos en nuestro día a día. Nuestro sentido del humor genera un clima más distendido.", "Nuestro día a día no suele tener momentos de diversión. Escondemos agresiones interpersonales en el humor sarcástico."], ["c18", "Colaboración inter-equipos", "Intercambiamos conocimientos, puntos de vista e ideas con otros equipos o partes de la organización.", "Como equipo, trabajamos aisladamente. Colaboramos poco o nada con otros equipos."], ["c19", "Inteligencia emocional", "El estado de ánimo que se siente en el equipo es positivo para nuestro rendimiento.", "El estado de ánimo que se percibe en el equipo es desmotivante."], ["c20", "Objetivos", "Conocemos, entendemos y aceptamos los objetivos y las prioridades.", "Los objetivos a corto y mediano plazo no están bien definidos ni comprendidos por los miembros del equipo."], ["c21", "Aprendizaje", "Invertimos tiempo en actualizarnos con las nuevas tecnologías y desarrollar nuestros conocimientos.", "Rara vez encontramos tiempo o motivación para capacitarnos y desarrollarnos."], ["c22", "Ante los fallos", "Nuestra cultura y contexto organizacional nos permiten comunicar los errores y compartir los aprendizajes.", "Los errores son castigados. Es mejor evitarlos a toda costa, y los ocultamos."], ["c23", "Compromiso con la calidad", "La calidad de nuestro trabajo habla de nosotros. Nos sentimos comprometidos y es difícil que cedamos en este aspecto.", "Es común que resignemos la calidad para tener resultados rápidos."], ["c24", "Propósito", "Existe un propósito que nos da sentido como equipo. Es claro para nosotros y nos da dirección y motivación.", "Si nos preguntan por nuestro propósito, seguramente respondamos cosas distintas. No nos sirve como motivación ni como dirección."], ["c25", "Disciplina", "Respetamos y hacemos respetar las reglas que acordamos para nuestro trabajo. Mantenemos hábitos positivos para trabajar como consideramos correcto.", "Somos laxos con las reglas que acordamos, en especial cuando hay prisa. Cuando alguien se salta una regla, nadie hace un reclamo efectivo."], ["c26", "Resiliencia", "Tenemos la capacidad de recuperarnos ante las dificultades. No perdemos la motivación y seguimos adelante.", "Las dificultades que enfrentamos nos debilitan o nos desmotivan."], ["c27", "Continuidad", "El equipo se mantiene estable en el tiempo: aunque cambien los proyectos, no cambia la composición. Esto nos permite madurar como equipo.", "El equipo es temporal: cuando termine el proyecto, seguramente habrá cambios en su composición."]];
 const SQ=[["s1", "Lo que buscamos con Scrum", "Un único punto de entrada: el PO"], ["s2", "Lo que buscamos con Scrum", "Un backlog ordenado y visible para todos"], ["s3", "Lo que buscamos con Scrum", "Entregas cada 2 semanas, validadas por el negocio"], ["s4", "Lo que buscamos con Scrum", "Previsibilidad con datos del propio equipo"], ["s5", "Lo que buscamos con Scrum", "Equipos enfocados que mejoran siempre"], ["s6", "Cómo llega el trabajo", "Los pedidos llegan formalmente al PO, no por atajos"], ["s7", "Cómo llega el trabajo", "Las prioridades son claras y no cambian a mitad del sprint"], ["s8", "Cómo llega el trabajo", "Cada historia tiene criterios de aceptación claros antes de empezar"], ["s9", "Estimación y puntos de historia", "Estimamos en puntos de historia entre todo el equipo"], ["s10", "Estimación y puntos de historia", "Todos entendemos qué representa un punto para nosotros (tenemos historias de referencia)"], ["s11", "Estimación y puntos de historia", "Dividimos las historias grandes antes de meterlas en el sprint"], ["s12", "Estimación y puntos de historia", "Usamos la velocidad para planificar, no para medir personas ni comparar equipos"], ["s13", "Estimación y puntos de historia", "Nuestras estimaciones se parecen a lo que realmente pasa en el sprint"], ["s14", "Cómo trabajamos en el sprint", "El objetivo del sprint es claro y lo usamos para decidir"], ["s15", "Cómo trabajamos en el sprint", "La daily nos sirve para coordinar, no para reportar"], ["s16", "Cómo trabajamos en el sprint", "Los impedimentos se destraban rápido"], ["s17", "Cómo trabajamos en el sprint", "Tenemos una Definición de Hecho y la respetamos"], ["s18", "Relación con el negocio", "El negocio participa en la review y nos da feedback real"], ["s19", "Relación con el negocio", "Entendemos el impacto de lo que entregamos en los asociados"], ["s20", "Relación con el negocio", "Lo que nos comprometemos a entregar, lo entregamos"], ["s21", "Con proveedores y otros equipos", "Softtek, Koala y otros equipos trabajan alineados con nuestro sprint"], ["s22", "Con proveedores y otros equipos", "Las dependencias con otros equipos se ven y se gestionan a tiempo"], ["s23", "Mejora", "Las acciones de la retro se cumplen"], ["s24", "Mejora", "Scrum nos ayuda más de lo que nos complica"], ["s25", "Nuestros valores", "Compromiso. Nos comprometemos con el objetivo del sprint y nos apoyamos para cumplirlo."], ["s26", "Nuestros valores", "Foco. Trabajamos en lo que está en el sprint y evitamos abrir frentes por fuera."], ["s27", "Nuestros valores", "Apertura. Hacemos visible el trabajo, los problemas y los riesgos, aunque no sean buenas noticias."], ["s28", "Nuestros valores", "Respeto. Respetamos el conocimiento, el tiempo y las opiniones de cada uno."], ["s29", "Nuestros valores", "Coraje. Nos animamos a decir que no, a plantear problemas difíciles y a pedir ayuda."]];
 const AC=[["Reuniones", ["Si no puedo asistir, aviso antes y me pongo al día."]], ["Comunicación", ["Respondemos los mensajes del equipo dentro del día.", "Las decisiones importantes quedan por escrito (Jira, Confluence, mail).", "Usamos el canal del equipo para temas de trabajo, no los chats privados."]], ["Trabajo", ["El tablero siempre refleja el estado real.", "Terminamos antes de empezar algo nuevo.", "Nada pasa a Hecho si no cumple la Definición de Hecho.", "Si me trabo más de medio día, pido ayuda."]], ["Convivencia", ["Respetamos los horarios y la desconexión fuera del horario laboral.", "Las críticas son a las ideas o al proceso, nunca a las personas.", "Celebramos los logros del equipo."]]];
-const AGENDA=[[3, "Check-in", "Una palabra para resumir tu 2026."], [3, "Presentar el barómetro", "Explicar las cartas, los colores y la escala de Scrum."], [15, "Votación", "Cada uno vota las cartas y las frases de Scrum desde el celu o la PC."], [5, "Mostrar resultados", "Primera lectura en silencio: ¿qué sorprende?"], [13, "Conversar", "Las 3 cartas con más colorado y las frases de Scrum con promedio más bajo."], [10, "Debatir pedidos", "Cómo entra un pedido al squad: preguntas de la sección Debatir."], [4, "Acuerdos de trabajo", "Elegir entre 4 y 5 acuerdos para 2027 en la sección Debatir."], [5, "Acciones 2027", "Una o dos acciones concretas con responsable."], [2, "Cierre", "Agradecer el año y leer los mensajes."]];
+const AGENDA=[[7, "Bienvenida y check-in", "Una palabra para resumir tu 2026.", "portada"], [5, "Presentar la dinámica", "Cartas, colores, escala de Scrum y valores.", "portada"], [15, "Votación", "Cartas del barómetro, frases de Scrum y valores.", "votar"], [5, "Lectura de resultados", "En silencio: ¿qué nos sorprende?", "resultados"], [18, "Conversar el barómetro", "Las cartas con más colorado.", "resultados"], [10, "Scrum y valores", "Las frases con promedio más bajo.", "resultados"], [12, "Cómo entra un pedido", "Circuito y preguntas para debatir.", "debatir"], [8, "Acuerdos de trabajo", "Elegir entre 4 y 5 para 2027.", "debatir"], [7, "Acciones 2027", "Una o dos acciones con responsable.", "facilitador"], [3, "Cierre", "Agradecer el año y leer los mensajes.", "resultados"]];
+const VN={portada:"Agenda",votar:"Votar",resultados:"Resultados",debatir:"Debatir",facilitador:"Facilitador"};
 const LAB={g:"Verde",y:"Amarillo",r:"Colorado"};
 /* Pegá acá la URL de tu Apps Script (termina en /exec) */
-const API="https://script.google.com/macros/s/AKfycbzxJuADhHNkWn6SkW43f-pL5wJzx1ZXHbCQGHK8BFINHDhF5TgMI8tYSqEOpOLa9xFR/exec";
+const API="PEGAR_URL_DEL_APPS_SCRIPT";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ss=(o)=>({get(k){try{return o.getItem(k)}catch(e){return null}},set(k,v){try{o.setItem(k,v)}catch(e){}}});
@@ -289,13 +357,20 @@ function apply(d){
   $("conn").textContent="Conectado";renderAll();
 }
 
-/* routing */
+/* modos: el equipo solo ve Votar; el facilitador entra con #facilitador o #portada */
+const VIEWS=["portada","votar","resultados","debatir","facilitador"];
+let facMode=sess.get("bar.facmode")==="1",view="votar",selfVote=false,editing=false;
 function route(){
-  const v=["votar","resultados","debatir","facilitador"].includes(location.hash.slice(1))?location.hash.slice(1):"votar";
-  for(const n of ["votar","resultados","debatir","facilitador"])$("v-"+n).hidden=n!==v;
-  document.querySelectorAll(".metro a").forEach(a=>a.dataset.v===v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  const h=location.hash.slice(1);
+  if(h==="facilitador"||h==="portada"){facMode=true;sess.set("bar.facmode","1")}
+  view=facMode?(VIEWS.includes(h)?h:"portada"):"votar";
+  for(const n of VIEWS)$("v-"+n).hidden=n!==view;
+  $("nav").hidden=!facMode;$("fbar").hidden=!facMode;
+  document.querySelectorAll(".metro a").forEach(a=>a.dataset.v===view?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  renderVoter();
+  if(view==="votar"&&facMode)drawQR();
 }
-addEventListener("hashchange",route);route();
+addEventListener("hashchange",route);
 
 /* voting */
 function voteId(){let k="bar.id."+cfg.round,id=ls.get(k);if(!id){id=Math.random().toString(36).slice(2)+Date.now().toString(36);ls.set(k,id)}return id}
@@ -333,11 +408,23 @@ $("cards").addEventListener("click",e=>{
 $("sendBtn").addEventListener("click",async()=>{
   const b=$("sendBtn");busy=true;b.disabled=true;b.textContent="Guardando…";
   try{await call({op:"vote",id:voteId(),team,a:mine,s:sc,msg:$("msg").value.trim()});
-    sentOnce=true;ls.set("bar.mine."+cfg.round,JSON.stringify({team,a:mine,s:sc,msg:$("msg").value}));b.textContent="¡Listo! Votos guardados";setTimeout(()=>{busy=false;prog()},1800)}
+    sentOnce=true;ls.set("bar.mine."+cfg.round,JSON.stringify({team,a:mine,s:sc,msg:$("msg").value}));busy=false;editing=false;prog();renderVoter();scrollTo(0,0)}
   catch(err){busy=false;b.textContent=err.message==="Failed to fetch"?"Sin conexión, reintentá":err.message;b.disabled=false}
 });
+function renderVoter(){
+  const panel=facMode&&view==="votar";
+  $("votePanel").hidden=!panel;
+  $("selfVote").textContent=selfVote?"Ocultar mi votación":"Votar yo también";
+  const showDone=sentOnce&&!editing&&(!facMode||selfVote);
+  $("done").hidden=!showDone;
+  $("voteForm").hidden=showDone||(panel&&!selfVote);
+  $("editVote").hidden=cfg.reveal;
+  $("doneSub").textContent=cfg.reveal?"La votación ya cerró. Mirá los resultados en la pantalla compartida.":"Mirá la pantalla compartida. Hasta que se muestren los resultados podés cambiar tus votos.";
+}
+$("editVote").addEventListener("click",()=>{editing=true;renderVoter();scrollTo(0,0)});
+$("selfVote").addEventListener("click",()=>{selfVote=!selfVote;renderVoter()});
 function loadMine(){
-  mine={};sc={};sentOnce=false;$("msg").value="";
+  mine={};sc={};sentOnce=false;editing=false;$("msg").value="";
   try{const s=JSON.parse(ls.get("bar.mine."+cfg.round)||"null");if(s){mine=s.a||{};sc=s.s||{};$("msg").value=s.msg||"";sentOnce=true}}catch(e){}
   renderCards();
 }
@@ -371,11 +458,6 @@ function actsHtml(del){
 }
 
 /* facilitator */
-let tEnd=0,tInt=null,step=-1;
-$("agenda").innerHTML=AGENDA.map(([m,n,d],i)=>`<li><button type="button" data-i="${i}" aria-pressed="false"><strong>${m} min</strong><span><strong>${n}</strong><small>${d}</small></span></button></li>`).join("");
-$("agenda").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;step=+b.dataset.i;tEnd=Date.now()+AGENDA[step][0]*60000;
-  $("agenda").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("stepNow").textContent="En curso: "+AGENDA[step][1];clearInterval(tInt);tick();tInt=setInterval(tick,500)});
-function tick(){const s=Math.round((tEnd-Date.now())/1000),a=Math.abs(s);$("timer").textContent=(s<0?"−":"")+String(Math.floor(a/60)).padStart(2,"0")+":"+String(a%60).padStart(2,"0");$("timer").classList.toggle("over",s<0)}
 function renderFac(){
   $("live").innerHTML=`<div><b>${total}</b><span class="muted">votos recibidos</span></div>`+TEAMS.map(t=>`<div><b>${counts[t]||0}</b><span class="muted">${t}</span></div>`).join("");
   $("revealBtn").textContent=cfg.reveal?"Ocultar resultados":"Mostrar resultados";
@@ -388,7 +470,7 @@ const note=t=>$("ownerNote").textContent=t;
 async function facCall(body){try{await call(body)}catch(err){note(err.message==="Failed to fetch"?"Sin conexión, reintentá.":err.message)}}
 $("pinForm").addEventListener("submit",async e=>{e.preventDefault();pin=$("pin").value.trim();
   try{await call({op:"login"});sess.set("bar.pin",pin);$("pin").value=""}catch(err){pin="";note(err.message)}});
-$("revealBtn").addEventListener("click",async()=>{const show=!cfg.reveal;await facCall({op:"reveal",value:show});if(show&&cfg.reveal)location.hash="resultados"});
+$("revealBtn").addEventListener("click",async()=>{const show=!cfg.reveal;await facCall({op:"reveal",value:show});if(show&&cfg.reveal&&facMode)location.hash="resultados"});
 let armed=false;
 $("roundBtn").addEventListener("click",()=>{if(!armed){armed=true;$("roundBtn").textContent="¿Seguro? Tocá de nuevo";setTimeout(()=>{armed=false;$("roundBtn").textContent="Nueva ronda"},4000);return}
   armed=false;$("roundBtn").textContent="Nueva ronda";facCall({op:"round"})});
@@ -407,7 +489,71 @@ function renderAg(){
 }
 $("agList").addEventListener("click",e=>{const b=e.target.closest("[data-ag]");if(!b||!fac)return;b.disabled=true;facCall({op:"toggleAgr",text:b.dataset.ag})});
 $("agForm").addEventListener("submit",async e=>{e.preventDefault();const t=$("agText").value.trim();if(!t)return;await facCall({op:"toggleAgr",text:t,add:true});$("agText").value=""});
-function renderAll(){renderRes();renderFac();renderAg();prog()}
+/* agenda, reloj y sonidos */
+let T={cur:-1,end:0,left:AGENDA[0][0]*60,run:false};
+try{const t=JSON.parse(ls.get("bar.timer")||"null");if(t&&t.cur<AGENDA.length)T=t}catch(e){}
+let warned=false,ended=false,allDone=false,actx=null;
+const saveT=()=>ls.set("bar.timer",JSON.stringify(T));
+function tone(f,t0,d,v){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);const s0=actx.currentTime+t0;g.gain.setValueAtTime(0,s0);g.gain.linearRampToValueAtTime(v||.25,s0+.02);g.gain.exponentialRampToValueAtTime(.001,s0+d);o.start(s0);o.stop(s0+d+.05)}
+function snd(k){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();
+  if(k==="start"){tone(660,0,.25);tone(880,.18,.45)}
+  if(k==="warn")tone(740,0,.2,.15);
+  if(k==="end"){[0,.35,.7].forEach(t=>tone(523,t,.3));tone(392,1.05,.8)}
+  if(k==="all"){tone(523,0,.2);tone(659,.15,.2);tone(784,.3,.5)}}catch(e){}}
+const mm=x=>{const a=Math.abs(Math.round(x));return(x<0?"−":"")+String(Math.floor(a/60)).padStart(2,"0")+":"+String(a%60).padStart(2,"0")};
+const expected=()=>Math.max(0,parseInt(ls.get("bar.expected")||"0",10)||0);
+function go(i){
+  if(i<0||i>=AGENDA.length)return;
+  T={cur:i,left:AGENDA[i][0]*60,run:true,end:Date.now()+AGENDA[i][0]*60000};saveT();
+  warned=ended=allDone=false;$("toast").hidden=true;snd("start");
+  const v=AGENDA[i][3];
+  if(v==="resultados"&&fac&&!cfg.reveal)facCall({op:"reveal",value:true});
+  if(location.hash!=="#"+v)location.hash=v;
+  renderBar();
+}
+function tick(){
+  if(T.run){T.left=(T.end-Date.now())/1000;
+    if(!warned&&T.left<=60&&T.left>0){warned=true;snd("warn")}
+    if(!ended&&T.left<=0){ended=true;snd("end")}}
+  renderBar();
+}
+function renderBar(){
+  const c=T.cur,a=AGENDA[c];
+  $("clk").textContent=c<0?"90:00":mm(T.left);
+  $("clk").className="clk"+(c<0?"":T.left<0?" over":T.left<=60?" warn":"");
+  $("bName").textContent=c<0?"Retro sin iniciar":`${c+1}/${AGENDA.length} · ${a[1]}`;
+  $("bNext").textContent=c<0?"1 h 30 min · 10 bloques":c<AGENDA.length-1?`Sigue: ${AGENDA[c+1][1]} (${AGENDA[c+1][0]} min)`:"Último bloque";
+  $("bPlay").textContent=c<0?"Iniciar":T.run?"Pausar":"Reanudar";
+  $("pgb").style.width=c<0?"0":Math.min(100,(1-T.left/(a[0]*60))*100)+"%";
+  const isVote=c>=0&&a[3]==="votar",n=expected();
+  $("vCount").hidden=!isVote;
+  $("vCount").textContent=n?`${total} de ${n} votaron`:`${total} votaron`;
+  $("vCount").classList.toggle("full",n>0&&total>=n);
+  if(isVote&&n>0&&total>=n&&!allDone){allDone=true;snd("all");$("toast").hidden=false}
+  if(!isVote)$("toast").hidden=true;
+  $("agd").innerHTML=AGENDA.map(([m,nm,d,v],i)=>`<li><button type="button" data-i="${i}" class="${i<c?"done":i===c?"cur":""}"><span class="n">${i<c?"✓":i+1}</span><span><b>${nm}</b><small>${d}</small></span><span class="vw">${VN[v]}</span><span class="m">${m} min</span></button></li>`).join("");
+  $("vpCount").textContent=n?`${total} de ${n}`:total;
+  $("vpSub").textContent=total===1&&!n?"votó":"votaron";
+  $("vpTeams").textContent=TEAMS.map(t=>`${t}: ${counts[t]||0}`).join(" · ");
+}
+$("bPlay").addEventListener("click",()=>{if(T.cur<0)return go(0);
+  if(T.run){T.run=false;T.left=(T.end-Date.now())/1000}else{T.run=true;T.end=Date.now()+T.left*1000;snd("start")}saveT();renderBar()});
+$("bNextBtn").addEventListener("click",()=>go(Math.min(AGENDA.length-1,T.cur+1)));
+$("bPrev").addEventListener("click",()=>go(Math.max(0,T.cur-1)));
+$("toastGo").addEventListener("click",()=>go(T.cur+1));
+$("agd").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b)go(+b.dataset.i)});
+$("expected").value=expected()||"";
+$("expected").addEventListener("input",()=>{ls.set("bar.expected",$("expected").value);allDone=false;renderBar()});
+let qrDone=false;
+function drawQR(){
+  const url=location.origin+location.pathname;$("voteUrl").textContent=url.replace(/^https?:\/\//,"");
+  if(qrDone)return;
+  if(window.QRCode){$("qr").innerHTML="";new QRCode($("qr"),{text:url,width:240,height:240,correctLevel:QRCode.CorrectLevel.M});qrDone=true}
+  else $("qr").hidden=true;
+}
+setInterval(tick,250);
+function renderAll(){renderRes();renderFac();renderAg();renderBar();renderVoter();prog();
+  $("pNote").textContent=fac?"Con el PIN activo: al llegar a Lectura de resultados se muestran solos.":"Entrá con el PIN en Facilitador para que los resultados se muestren solos al llegar a ese bloque."}
 
 /* polling: refresca cada 5 s mientras la pestaña está visible */
 async function poll(){
@@ -417,7 +563,7 @@ async function poll(){
     $("conn").textContent="Sin conexión con la planilla";
   }
 }
-renderTeams();renderCards();renderAll();
+renderTeams();renderCards();route();renderAll();
 if(!ok){$("conn").textContent="Falta configurar la URL del Apps Script"}
 else{poll();setInterval(poll,5000);document.addEventListener("visibilitychange",poll)}
 }
