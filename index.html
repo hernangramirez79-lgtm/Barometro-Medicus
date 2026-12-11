@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Barómetro de equipo – Retro 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111418,#eef1f5);--mut:light-dark(#5a626d,#9aa3ae);--line:light-dark(#e3e6ea,#262c35);--card:light-dark(#f6f7f9,#161b22);--g:#00a05a;--y:#ffb400;--r:#c8261d;--b:#1a86c7;--cel:#6cc4ee}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0}h1{font-size:clamp(32px,5vw,48px);font-weight:800}h2{font-size:clamp(24px,3.4vw,32px);font-weight:800}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.pri{background:var(--b);border-color:var(--b);color:#fff;font-weight:600}
+.muted{color:var(--mut)}.small{font-size:14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:28px 0 0}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.metro{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:26px 0 0;padding:0}
+.metro::before{content:"";position:absolute;left:0;right:0;top:15px;height:8px;background:var(--cel);border-radius:4px}
+.metro a{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;color:var(--ink);text-decoration:none;font-weight:600;padding-bottom:14px;min-height:44px}
+.metro a::before{content:"";width:30px;height:30px;border-radius:50%;background:var(--bg);border:6px solid var(--ink);z-index:1}
+.metro a[aria-current=page]::before{background:var(--b);border-color:var(--b)}
+.metro a[aria-current=page]{color:var(--b)}
+.state{font-size:14px;padding:6px 12px;border-radius:99px;background:var(--card)}
+</style>
+<header class="wrap">
+  <div class="top">
+    <div>
+      <p class="muted" style="margin:0 0 6px">Retro de fin de año · Canales Digitales y Asociados</p>
+      <h1>Barómetro de equipo 2026</h1>
+    </div>
+    <span class="state" id="conn">Conectando…</span>
+  </div>
+  <nav class="metro" aria-label="Secciones">
+    <a href="#votar" data-v="votar">Votar</a>
+    <a href="#resultados" data-v="resultados">Resultados</a>
+    <a href="#facilitador" data-v="facilitador">Facilitador</a>
+  </nav>
+</header>
+
+<style>
+main{padding:12px 0 60px}
+.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 22px}
+.teams button{min-height:64px;font-size:18px;font-weight:800;text-align:start}
+.teams button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.howto{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0 0 18px;font-size:15px}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-inline-end:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.c{background:var(--card);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;border:3px solid transparent}
+.c[data-v=g]{border-color:var(--g)}.c[data-v=y]{border-color:var(--y)}.c[data-v=r]{border-color:var(--r)}
+.c h3{font-size:20px}.c p{margin:0;font-size:15px}
+.c .neg{color:var(--mut)}
+.vote{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:auto}
+.vote button{font-size:14px;font-weight:600;padding:6px}
+.vote button[data-c=g][aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+.vote button[data-c=y][aria-pressed=true]{background:var(--y);border-color:var(--y);color:#111}
+.vote button[data-c=r][aria-pressed=true]{background:var(--r);border-color:var(--r);color:#fff}
+.send{position:sticky;bottom:0;margin-top:22px;padding:12px 0;background:var(--bg);display:flex;flex-wrap:wrap;gap:12px;align-items:center;border-top:2px solid var(--line)}
+.send textarea{flex:1 1 280px;min-height:44px;resize:vertical}
+</style>
+<main class="wrap">
+<section id="v-votar">
+  <h2>¿De qué equipo sos?</h2>
+  <div class="teams" id="teams"></div>
+  <div id="cardsBox" hidden>
+    <div class="howto">
+      <span><i class="dot" style="background:var(--g)"></i>Verde: nos describe la frase de arriba</span>
+      <span><i class="dot" style="background:var(--y)"></i>Amarillo: a medias</span>
+      <span><i class="dot" style="background:var(--r)"></i>Colorado: nos describe la de abajo</span>
+    </div>
+    <p class="muted small" style="margin:-8px 0 16px">Los votos se guardan sin tu nombre. Podés cambiarlos hasta que se muestren los resultados.</p>
+    <div class="grid" id="cards"></div>
+    <div class="send">
+      <textarea id="msg" maxlength="280" rows="1" placeholder="Opcional: un mensaje para el equipo de cara a 2027"></textarea>
+      <span class="muted small" id="prog"></span>
+      <button class="pri" id="sendBtn">Enviar votos</button>
+    </div>
+  </div>
+</section>
+
+<style>
+.filt{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.filt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.kpis{display:flex;flex-wrap:wrap;gap:12px 36px;margin-bottom:22px}
+.kpis b{display:block;font-size:40px;line-height:1;font-weight:800}
+.rows{display:flex;flex-direction:column;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) auto;gap:12px;align-items:center}
+.row .nm{font-weight:600}
+.row .tag{font-size:13px;font-weight:600;color:var(--b)}
+.bar{display:flex;height:30px;border-radius:8px;overflow:hidden;background:var(--line)}
+.bar span{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#fff}
+.bar .y{color:#111}
+.cnt{font-size:14px;color:var(--mut);white-space:nowrap}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) auto}.row .bar{grid-column:1/-1;order:3}}
+.lock{background:var(--card);border-radius:14px;padding:28px;text-align:center}
+.msgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;margin-top:10px}
+.msgs p{margin:0;background:var(--card);border-radius:12px;padding:12px 14px}
+.sec{margin-top:36px}
+ul.acts{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:8px}
+ul.acts li{background:var(--card);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+ul.acts li b{flex:1 1 240px}
+</style>
+<section id="v-resultados" hidden>
+  <h2>Cómo está el equipo</h2>
+  <div class="filt" id="filt"></div>
+  <div id="resLock" class="lock" hidden><h3>Los resultados todavía están ocultos</h3><p class="muted">El facilitador los muestra cuando termine la votación.</p></div>
+  <div id="resBody">
+    <div class="kpis" id="kpis"></div>
+    <div class="rows" id="rows"></div>
+    <div class="sec"><h3>Acciones para 2027</h3><ul class="acts" id="actsRes"></ul></div>
+    <div class="sec"><h3>Mensajes del equipo</h3><div class="msgs" id="msgs"></div></div>
+  </div>
+</section>
+
+<style>
+.fgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;margin-top:16px}
+@media(max-width:800px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+.timer{font-size:clamp(56px,10vw,96px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.timer.over{color:#c77d00}
+ol.ag{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-direction:column;gap:6px}
+ol.ag button{width:100%;display:grid;grid-template-columns:4em minmax(0,1fr);text-align:start;gap:10px;align-items:start}
+ol.ag button[aria-pressed=true]{border-color:var(--b);background:color-mix(in srgb,var(--b) 10%,var(--bg))}
+ol.ag small{display:block;color:var(--mut);font-size:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.live{display:flex;gap:28px;flex-wrap:wrap}
+.live b{font-size:32px;font-weight:800;display:block;line-height:1}
+form.add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
+form.add input:first-child{grid-column:1/-1}
+</style>
+<section id="v-facilitador" hidden>
+  <h2>Vista de facilitador</h2>
+  <p class="muted" style="margin:6px 0 0">Agenda de 60 minutos. Tocá un paso para arrancar su temporizador.</p>
+  <div class="fgrid">
+    <div>
+      <div class="timer" id="timer">00:00</div>
+      <p id="stepNow" class="muted" style="margin:6px 0 0">Ningún paso en curso</p>
+      <ol class="ag" id="agenda"></ol>
+    </div>
+    <div>
+      <form class="add" id="pinForm" style="margin-bottom:18px"><input id="pin" type="password" autocomplete="current-password" placeholder="PIN del facilitador" style="grid-column:auto"><button class="pri">Entrar</button></form>
+      <h3>Votación en vivo</h3>
+      <div class="live" id="live" style="margin-top:12px"></div>
+      <div class="ctl">
+        <button class="pri" id="revealBtn">Mostrar resultados</button>
+        <button id="roundBtn">Nueva ronda</button>
+      </div>
+      <p class="muted small" id="ownerNote">Ingresá el PIN para mostrar resultados, abrir rondas y cargar acciones.</p>
+      <div class="sec" style="margin-top:24px">
+        <h3>Acciones para 2027</h3>
+        <form class="add" id="addAct">
+          <input id="aText" required maxlength="200" placeholder="Acción concreta">
+          <input id="aWho" maxlength="60" placeholder="Responsable">
+          <select id="aTeam"><option>Ambos</option><option>Canales Digitales</option><option>Asociados</option></select>
+          <button class="pri" style="grid-column:1/-1">Agregar acción</button>
+        </form>
+        <ul class="acts" id="actsFac"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const TEAMS=["Canales Digitales","Asociados"];
+const CARDS=[
+["prop","Propósito","Sabemos por qué hacemos lo que hacemos y hacia dónde vamos.","Trabajamos sin tener claro para qué ni qué se espera de nosotros."],
+["valor","Entregar valor","Lo que entregamos le sirve de verdad a los asociados y al negocio.","Entregamos cosas, pero no sabemos si mueven la aguja."],
+["resp","Responsabilidad","Nos hacemos cargo de lo que comprometemos, en las buenas y en las malas.","Las cosas se caen y nadie termina de hacerse cargo."],
+["auto","Autonomía","Podemos decidir cómo hacer nuestro trabajo.","Dependemos de permisos y definiciones de otros para avanzar."],
+["colab","Colaboración","Nos ayudamos y el trabajo fluye entre roles.","Cada uno está en lo suyo y el trabajo se traba entre personas."],
+["com","Comunicación","Nos enteramos a tiempo de lo que importa.","Nos enteramos tarde o por casualidad."],
+["conf","Confianza","Puedo decir lo que pienso o pedir ayuda sin miedo.","Hay cosas que prefiero no decir."],
+["ritmo","Ritmo sostenible","Podemos mantener este ritmo todo el año que viene.","Vivimos apagando incendios y así no se aguanta."],
+["proc","Forma de trabajo","Scrum y nuestras ceremonias nos ayudan.","Las ceremonias se sienten como trámite."],
+["ext","Otros equipos y proveedores","Trabajar con otras áreas y proveedores es ágil y claro.","Los pedidos y dependencias con otros nos frenan."],
+["apr","Aprendizaje","Este año aprendimos y mejoramos como equipo.","Repetimos los mismos problemas sprint tras sprint."],
+["clima","Clima","Da gusto trabajar con este equipo.","El ambiente pesa y cuesta venir a trabajar."]];
+const AGENDA=[[5,"Check-in","Una palabra para resumir tu 2026."],[5,"Presentar el barómetro","Explicar las cartas y los colores."],[10,"Votación","Cada uno vota su equipo desde el celu o la PC."],[5,"Mostrar resultados","Primera lectura en silencio: ¿qué sorprende?"],[25,"Conversar","Las 3 cartas con más colorado y amarillo: ¿qué pasa?, ¿qué lo haría verde?"],[8,"Acciones 2027","Una o dos acciones concretas con responsable."],[2,"Cierre","Agradecer el año y leer los mensajes."]];
+const LAB={g:"Verde",y:"Amarillo",r:"Colorado"};
+/* Pegá acá la URL de tu Apps Script (termina en /exec) */
+const API="https://script.google.com/macros/s/AKfycbzxJuADhHNkWn6SkW43f-pL5wJzx1ZXHbCQGHK8BFINHDhF5TgMI8tYSqEOpOLa9xFR/exec";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ss=(o)=>({get(k){try{return o.getItem(k)}catch(e){return null}},set(k,v){try{o.setItem(k,v)}catch(e){}}});
+let ls,sess;try{ls=ss(localStorage);sess=ss(sessionStorage)}catch(e){ls=sess={get(){return null},set(){}}}
+
+let cfg={round:"",reveal:false},votes=null,acts=[],counts={},total=0,fac=false,ready=false;
+let pin=sess.get("bar.pin")||"",team=ls.get("bar.team"),mine={},filter="Ambos",sentOnce=false,busy=false;
+const ok=API.startsWith("https://script.google.com/");
+
+async function call(body){
+  const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...body,pin})});
+  const d=await r.json();
+  if(!d.ok)throw new Error(d.error||"Error");
+  apply(d);return d;
+}
+function apply(d){
+  const old=cfg.round;
+  cfg={round:d.round,reveal:d.reveal};fac=d.fac;votes=d.votes;acts=d.actions||[];counts=d.counts||{};total=d.total||0;
+  if(!ready||old!==cfg.round){ready=true;loadMine()}
+  $("conn").textContent="Conectado";renderAll();
+}
+
+/* routing */
+function route(){
+  const v=["votar","resultados","facilitador"].includes(location.hash.slice(1))?location.hash.slice(1):"votar";
+  for(const n of ["votar","resultados","facilitador"])$("v-"+n).hidden=n!==v;
+  document.querySelectorAll(".metro a").forEach(a=>a.dataset.v===v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+}
+addEventListener("hashchange",route);route();
+
+/* voting */
+function voteId(){let k="bar.id."+cfg.round,id=ls.get(k);if(!id){id=Math.random().toString(36).slice(2)+Date.now().toString(36);ls.set(k,id)}return id}
+function renderTeams(){
+  $("teams").innerHTML=TEAMS.map(t=>`<button type="button" data-t="${t}" aria-pressed="${t===team}">${t}</button>`).join("");
+  $("cardsBox").hidden=!team;
+}
+function renderCards(){
+  $("cards").innerHTML=CARDS.map(([id,n,p,ng])=>`<article class="c" data-id="${id}" data-v="${mine[id]||""}">
+<h3>${n}</h3><p>${p}</p><p class="neg">${ng}</p>
+<div class="vote">${["g","y","r"].map(c=>`<button type="button" data-c="${c}" aria-pressed="${mine[id]===c}">${LAB[c]}</button>`).join("")}</div></article>`).join("");
+  prog();
+}
+function prog(){
+  if(busy)return;
+  const n=Object.keys(mine).length,b=$("sendBtn");
+  $("prog").textContent=`${n} de ${CARDS.length} cartas`;
+  b.disabled=n<CARDS.length||!ready||cfg.reveal;
+  b.textContent=cfg.reveal?"Votación cerrada":sentOnce?"Actualizar votos":"Enviar votos";
+}
+$("teams").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;team=b.dataset.t;ls.set("bar.team",team);renderTeams()});
+$("cards").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-c]");if(!b||cfg.reveal)return;
+  const card=b.closest(".c"),id=card.dataset.id;mine[id]=b.dataset.c;card.dataset.v=b.dataset.c;
+  card.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));prog();
+});
+$("sendBtn").addEventListener("click",async()=>{
+  const b=$("sendBtn");busy=true;b.disabled=true;b.textContent="Guardando…";
+  try{await call({op:"vote",id:voteId(),team,a:mine,msg:$("msg").value.trim()});
+    sentOnce=true;ls.set("bar.mine."+cfg.round,JSON.stringify({team,a:mine,msg:$("msg").value}));b.textContent="¡Listo! Votos guardados";setTimeout(()=>{busy=false;prog()},1800)}
+  catch(err){busy=false;b.textContent=err.message==="Failed to fetch"?"Sin conexión, reintentá":err.message;b.disabled=false}
+});
+function loadMine(){
+  mine={};sentOnce=false;$("msg").value="";
+  try{const s=JSON.parse(ls.get("bar.mine."+cfg.round)||"null");if(s){mine=s.a||{};$("msg").value=s.msg||"";sentOnce=true}}catch(e){}
+  renderCards();
+}
+
+/* results */
+$("filt").innerHTML=["Ambos",...TEAMS].map(t=>`<button type="button" data-t="${t}" aria-pressed="${t===filter}">${t==="Ambos"?"Ambos equipos":t}</button>`).join("");
+$("filt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filter=b.dataset.t;$("filt").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderRes()});
+function renderRes(){
+  const show=!!votes;
+  $("resLock").hidden=show;$("resBody").hidden=!show;
+  $("actsRes").innerHTML=actsHtml(false);
+  if(!show)return;
+  const vs=votes.filter(v=>filter==="Ambos"||v.team===filter);
+  const st=CARDS.map(([id,n])=>{const c={g:0,y:0,r:0};vs.forEach(v=>{const x=v.a&&v.a[id];if(c[x]!==undefined)c[x]++});const tot=c.g+c.y+c.r;return{n,c,tot,score:tot?(c.r*2+c.y)/(tot*2):0}}).sort((a,b)=>b.score-a.score);
+  const all={g:0,y:0,r:0};st.forEach(s=>{all.g+=s.c.g;all.y+=s.c.y;all.r+=s.c.r});const T=all.g+all.y+all.r||1;
+  $("kpis").innerHTML=`<div><b>${vs.length}</b><span class="muted">votantes</span></div>`+(filter==="Ambos"?TEAMS.map(t=>`<div><b>${counts[t]||0}</b><span class="muted">${t}</span></div>`).join(""):"")+`<div><b style="color:var(--g)">${Math.round(all.g/T*100)}%</b><span class="muted">en verde</span></div>`;
+  $("rows").innerHTML=vs.length?st.map((s,i)=>{const p=k=>s.tot?s.c[k]/s.tot*100:0;return`<div class="row"><div><div class="nm">${s.n}</div>${i<3&&s.score>0?'<div class="tag">Para conversar</div>':""}</div>
+<div class="bar" role="img" aria-label="${s.n}: ${s.c.g} verde, ${s.c.y} amarillo, ${s.c.r} colorado">${["g","y","r"].map(k=>p(k)?`<span class="${k}" style="width:${p(k)}%;background:var(--${k})">${s.c[k]}</span>`:"").join("")}</div>
+<div class="cnt">${s.tot} ${s.tot===1?"voto":"votos"}</div></div>`}).join(""):'<p class="muted">Todavía no hay votos para este filtro.</p>';
+  const ms=vs.map(v=>v.msg).filter(Boolean);
+  $("msgs").innerHTML=ms.length?ms.map(m=>`<p>${esc(m)}</p>`).join(""):'<p class="muted" style="background:none;padding:0">Sin mensajes todavía.</p>';
+}
+function actsHtml(del){
+  return acts.length?acts.map(a=>`<li><b>${esc(a.text)}</b><span class="muted small">${esc(a.who||"Sin responsable")} · ${esc(a.team)}</span>${del?`<button type="button" data-del="${esc(a.id)}">Quitar</button>`:""}</li>`).join(""):'<li class="muted" style="background:none;padding:0">Sin acciones cargadas.</li>';
+}
+
+/* facilitator */
+let tEnd=0,tInt=null,step=-1;
+$("agenda").innerHTML=AGENDA.map(([m,n,d],i)=>`<li><button type="button" data-i="${i}" aria-pressed="false"><strong>${m} min</strong><span><strong>${n}</strong><small>${d}</small></span></button></li>`).join("");
+$("agenda").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;step=+b.dataset.i;tEnd=Date.now()+AGENDA[step][0]*60000;
+  $("agenda").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("stepNow").textContent="En curso: "+AGENDA[step][1];clearInterval(tInt);tick();tInt=setInterval(tick,500)});
+function tick(){const s=Math.round((tEnd-Date.now())/1000),a=Math.abs(s);$("timer").textContent=(s<0?"−":"")+String(Math.floor(a/60)).padStart(2,"0")+":"+String(a%60).padStart(2,"0");$("timer").classList.toggle("over",s<0)}
+function renderFac(){
+  $("live").innerHTML=`<div><b>${total}</b><span class="muted">votos recibidos</span></div>`+TEAMS.map(t=>`<div><b>${counts[t]||0}</b><span class="muted">${t}</span></div>`).join("");
+  $("revealBtn").textContent=cfg.reveal?"Ocultar resultados":"Mostrar resultados";
+  ["revealBtn","roundBtn"].forEach(id=>$(id).disabled=!fac);
+  $("addAct").hidden=!fac;$("pinForm").hidden=fac;
+  if(fac)$("ownerNote").textContent="Modo facilitador activo.";
+  $("actsFac").innerHTML=actsHtml(fac);
+}
+const note=t=>$("ownerNote").textContent=t;
+async function facCall(body){try{await call(body)}catch(err){note(err.message==="Failed to fetch"?"Sin conexión, reintentá.":err.message)}}
+$("pinForm").addEventListener("submit",async e=>{e.preventDefault();pin=$("pin").value.trim();
+  try{await call({op:"login"});sess.set("bar.pin",pin);$("pin").value=""}catch(err){pin="";note(err.message)}});
+$("revealBtn").addEventListener("click",()=>facCall({op:"reveal",value:!cfg.reveal}));
+let armed=false;
+$("roundBtn").addEventListener("click",()=>{if(!armed){armed=true;$("roundBtn").textContent="¿Seguro? Tocá de nuevo";setTimeout(()=>{armed=false;$("roundBtn").textContent="Nueva ronda"},4000);return}
+  armed=false;$("roundBtn").textContent="Nueva ronda";facCall({op:"round"})});
+$("addAct").addEventListener("submit",async e=>{e.preventDefault();const text=$("aText").value.trim();if(!text)return;
+  await facCall({op:"addAction",text,who:$("aWho").value.trim(),team:$("aTeam").value});$("aText").value="";$("aWho").value=""});
+$("actsFac").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(b)facCall({op:"delAction",id:b.dataset.del})});
+
+function renderAll(){renderRes();renderFac();prog()}
+
+/* polling: refresca cada 5 s mientras la pestaña está visible */
+async function poll(){
+  if(document.hidden)return;
+  try{await call({op:"state"})}catch(err){
+    if(err.message==="PIN incorrecto"){pin="";sess.set("bar.pin","");return poll()}
+    $("conn").textContent="Sin conexión con la planilla";
+  }
+}
+renderTeams();renderCards();renderAll();
+if(!ok){$("conn").textContent="Falta configurar la URL del Apps Script"}
+else{poll();setInterval(poll,5000);document.addEventListener("visibilitychange",poll)}
+}
+</script>
+</body>
+</html>
