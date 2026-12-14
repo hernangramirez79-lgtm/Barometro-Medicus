@@ -101,6 +101,13 @@ main{padding:12px 0 60px}
 .sc button{padding:6px 0;font-weight:600}
 .sc button[aria-pressed=true]{background:var(--b);border-color:var(--b);color:#fff}
 @media(max-width:600px){.q{grid-template-columns:minmax(0,1fr)}}
+.mq{display:block;margin:10px 0 4px;padding:12px 14px;border-left:4px solid var(--cel);background:var(--card);border-radius:0}
+.mq label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.mq textarea{width:100%;min-height:64px;resize:vertical}
+.req{font-size:12px;font-weight:600;color:var(--b);background:color-mix(in srgb,var(--b) 12%,var(--bg));border-radius:99px;padding:2px 8px;margin-inline-start:6px}
+.ans{margin:8px 0 4px;padding:0 0 0 14px;border-left:4px solid var(--cel)}
+.ans summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--b);padding:6px 0}
+.ans ul{margin:4px 0 8px;padding-inline-start:1.1em;display:flex;flex-direction:column;gap:6px}
 .send{position:sticky;bottom:0;margin-top:22px;padding:12px 0;background:var(--bg);display:flex;flex-wrap:wrap;gap:12px;align-items:center;border-top:2px solid var(--line)}
 .send textarea{flex:1 1 280px;min-height:44px;resize:vertical}
 </style>
@@ -341,7 +348,7 @@ const ss=(o)=>({get(k){try{return o.getItem(k)}catch(e){return null}},set(k,v){t
 let ls,sess;try{ls=ss(localStorage);sess=ss(sessionStorage)}catch(e){ls=sess={get(){return null},set(){}}}
 
 let cfg={round:"",reveal:false},votes=null,acts=[],agr=[],counts={},total=0,fac=false,ready=false;
-let pin=sess.get("bar.pin")||"",team=ls.get("bar.team"),mine={},sc={},filter="Ambos",sentOnce=false,busy=false;
+let pin=sess.get("bar.pin")||"",team=ls.get("bar.team"),mine={},sc={},tx={},filter="Ambos",sentOnce=false,busy=false;
 const ok=API.startsWith("https://script.google.com/");
 
 async function call(body){
@@ -383,10 +390,15 @@ function renderCards(){
 <h3>${n}</h3><p>${p}</p><p class="neg">${ng}</p>
 <div class="vote">${["g","y","r"].map(c=>`<button type="button" data-c="${c}" aria-pressed="${mine[id]===c}">${LAB[c]}</button>`).join("")}</div></article>`).join("");
   let g="";
-  $("sq").innerHTML=SQ.map(([id,gr,q])=>(gr!==g?`<div class="gh">${g=gr}</div>`:"")+`<div class="q" data-id="${id}"><p>${q}</p><div class="sc">${[1,2,3,4,5].map(v=>`<button type="button" data-n="${v}" aria-pressed="${sc[id]===v}" aria-label="${q}: ${SL[v-1]}">${v}</button>`).join("")}</div></div>`).join("");
+  $("sq").innerHTML=SQ.map(([id,gr,q])=>(gr!==g?`<div class="gh">${g=gr}</div>`:"")+`<div class="q" data-id="${id}"><p>${q}</p><div class="sc">${[1,2,3,4,5].map(v=>`<button type="button" data-n="${v}" aria-pressed="${sc[id]===v}" aria-label="${q}: ${SL[v-1]}">${v}</button>`).join("")}</div></div>`+TQ.filter(t=>t[1]===id).map(([tid,,lab])=>`<div class="mq"><label for="t-${tid}">${lab} <span class="req">obligatoria</span></label><textarea id="t-${tid}" data-t="${tid}" maxlength="300" rows="2" required placeholder="Contá cómo pasa hoy, con un ejemplo si podés"></textarea></div>`).join("")).join("");
+  TQ.forEach(([tid])=>{const el=$("t-"+tid);if(el)el.value=tx[tid]||""});
   prog();
 }
+const MQ="¿Cómo lo hacemos en Medicus?";
+const TQ=[["s1","s1",MQ],["s2","s2",MQ],["s3","s3",MQ],["s4","s4",MQ],["s5","s5",MQ],["w1","s8","En Medicus, ¿cómo nos llega el trabajo?"]];
+const tOk=id=>String(tx[id]||"").trim().length>=3;
 const SL=["Muy en desacuerdo","En desacuerdo","Neutral","De acuerdo","Muy de acuerdo"],SC=["#8a5a9e","#b98bc8","#b3b3b3","#7cc3ea","#1a86c7"];
+$("sq").addEventListener("input",e=>{const t=e.target.closest("textarea[data-t]");if(t){tx[t.dataset.t]=t.value;t.closest(".mq").classList.toggle("miss",false);prog()}});
 $("sq").addEventListener("click",e=>{
   const b=e.target.closest("button[data-n]");if(!b||cfg.reveal)return;
   const row=b.closest(".q");sc[row.dataset.id]=+b.dataset.n;
@@ -394,9 +406,9 @@ $("sq").addEventListener("click",e=>{
 });
 function prog(){
   if(busy)return;
-  const n=Object.keys(mine).length,m=Object.keys(sc).length,b=$("sendBtn");
-  $("prog").textContent=`${n} de ${CARDS.length} cartas · ${m} de ${SQ.length} frases`;
-  b.disabled=n<CARDS.length||m<SQ.length||!ready||cfg.reveal;
+  const n=Object.keys(mine).length,m=Object.keys(sc).length,k=TQ.filter(([id])=>tOk(id)).length,b=$("sendBtn");
+  $("prog").textContent=`${n} de ${CARDS.length} cartas · ${m} de ${SQ.length} frases · ${k} de ${TQ.length} preguntas abiertas`;
+  b.disabled=n<CARDS.length||m<SQ.length||k<TQ.length||!ready||cfg.reveal;
   b.textContent=cfg.reveal?"Votación cerrada":sentOnce?"Actualizar votos":"Enviar votos";
 }
 $("teams").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;team=b.dataset.t;ls.set("bar.team",team);renderTeams()});
@@ -407,8 +419,8 @@ $("cards").addEventListener("click",e=>{
 });
 $("sendBtn").addEventListener("click",async()=>{
   const b=$("sendBtn");busy=true;b.disabled=true;b.textContent="Guardando…";
-  try{await call({op:"vote",id:voteId(),team,a:mine,s:sc,msg:$("msg").value.trim()});
-    sentOnce=true;ls.set("bar.mine."+cfg.round,JSON.stringify({team,a:mine,s:sc,msg:$("msg").value}));busy=false;editing=false;prog();renderVoter();scrollTo(0,0)}
+  try{await call({op:"vote",id:voteId(),team,a:mine,s:sc,t:tx,msg:$("msg").value.trim()});
+    sentOnce=true;ls.set("bar.mine."+cfg.round,JSON.stringify({team,a:mine,s:sc,t:tx,msg:$("msg").value}));busy=false;editing=false;prog();renderVoter();scrollTo(0,0)}
   catch(err){busy=false;b.textContent=err.message==="Failed to fetch"?"Sin conexión, reintentá":err.message;b.disabled=false}
 });
 function renderVoter(){
@@ -424,8 +436,8 @@ function renderVoter(){
 $("editVote").addEventListener("click",()=>{editing=true;renderVoter();scrollTo(0,0)});
 $("selfVote").addEventListener("click",()=>{selfVote=!selfVote;renderVoter()});
 function loadMine(){
-  mine={};sc={};sentOnce=false;editing=false;$("msg").value="";
-  try{const s=JSON.parse(ls.get("bar.mine."+cfg.round)||"null");if(s){mine=s.a||{};sc=s.s||{};$("msg").value=s.msg||"";sentOnce=true}}catch(e){}
+  mine={};sc={};tx={};sentOnce=false;editing=false;$("msg").value="";
+  try{const s=JSON.parse(ls.get("bar.mine."+cfg.round)||"null");if(s){mine=s.a||{};sc=s.s||{};tx=s.t||{};$("msg").value=s.msg||"";sentOnce=true}}catch(e){}
   renderCards();
 }
 
@@ -447,10 +459,12 @@ function renderRes(){
   $("sqLg").innerHTML=SL.map((l,k)=>`<span><i style="background:${SC[k]}"></i>${k+1} ${l.toLowerCase()}</span>`).join("")+'<span style="margin-inline-start:auto">Promedio sobre 5</span>';
   let g="";
   $("sqRes").innerHTML=vs.length?SQ.map(([id,gr,q])=>{const d=[0,0,0,0,0];vs.forEach(v=>{const x=v.s&&+v.s[id];if(x>=1&&x<=5)d[x-1]++});const t=d.reduce((a,b)=>a+b,0),av=t?d.reduce((a,c,k)=>a+c*(k+1),0)/t:0;
-    return (gr!==g?`<div class="gh">${g=gr}</div>`:"")+`<div class="sr"><div><div>${q}</div><div class="sbar" role="img" aria-label="${q}: promedio ${av.toFixed(1)}">${d.map((c,k)=>c?`<span style="width:${c/t*100}%;background:${SC[k]}"></span>`:"").join("")}</div></div><div class="avg${t&&av<3?" lo":""}">${t?av.toFixed(1):"–"}</div></div>`}).join(""):'<p class="muted">Todavía no hay votos para este filtro.</p>';
+    return (gr!==g?`<div class="gh">${g=gr}</div>`:"")+`<div class="sr"><div><div>${q}</div><div class="sbar" role="img" aria-label="${q}: promedio ${av.toFixed(1)}">${d.map((c,k)=>c?`<span style="width:${c/t*100}%;background:${SC[k]}"></span>`:"").join("")}</div></div><div class="avg${t&&av<3?" lo":""}">${t?av.toFixed(1):"–"}</div></div>`+TQ.filter(t=>t[1]===id).map(([tid,,lab])=>ansHtml(vs,tid,lab)).join("")}).join(""):'<p class="muted">Todavía no hay votos para este filtro.</p>';
   const ms=vs.map(v=>v.msg).filter(Boolean);
   $("msgs").innerHTML=ms.length?ms.map(m=>`<p>${esc(m)}</p>`).join(""):'<p class="muted" style="background:none;padding:0">Sin mensajes todavía.</p>';
 }
+function ansHtml(vs,id,lab){const a=vs.map(v=>v.t&&v.t[id]).filter(x=>x&&String(x).trim());
+  return `<details class="ans"${a.length?" open":""}><summary>${lab} · ${a.length} ${a.length===1?"respuesta":"respuestas"}</summary>${a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:'<p class="muted small" style="margin:0 0 8px">Nadie respondió esta pregunta.</p>'}</details>`}
 function phr(s,open){const p=k=>s.tot?Math.round(s.c[k]/s.tot*100):0,w=s.c.r>s.c.g?"r":s.c.g>s.c.r?"g":"";
   return `<details class="ph"${open?" open":""}><summary>Ver frases</summary><div class="pg"><div class="${w==="g"?"on g":""}"><b class="tg">Verde · ${p("g")}%</b>${s.vg}</div><div class="${w==="r"?"on r":""}"><b class="tr">Colorado · ${p("r")}%</b>${s.vr}</div></div></details>`}
 function actsHtml(del){
