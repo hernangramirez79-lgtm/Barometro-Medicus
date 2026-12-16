@@ -137,6 +137,7 @@ main{padding:12px 0 60px}
   <h2>De qué vamos a hablar hoy</h2>
   <ol class="agd" id="agd"></ol>
   <div class="setup">
+    <button type="button" id="resetAll2">Empezar de cero</button>
     <label for="expected">Participantes esperados <input id="expected" type="number" min="0" max="99" inputmode="numeric" placeholder="12"></label>
     <span class="muted small" id="pNote"></span>
   </div>
@@ -313,6 +314,10 @@ form.add input:first-child{grid-column:1/-1}
         <button class="pri" id="revealBtn">Mostrar resultados</button>
         <button id="roundBtn">Nueva ronda</button>
       </div>
+      <div class="ctl" style="margin-top:4px">
+        <button type="button" id="resetAll" style="border-color:var(--r);color:var(--r);font-weight:600">Empezar de cero</button>
+      </div>
+      <p class="muted small" style="margin-top:-6px">Borra los votos, los resultados, los acuerdos y las acciones de la ronda actual, y reinicia la agenda y el reloj.</p>
       <p class="muted small" id="ownerNote">Ingresá el PIN para mostrar resultados, abrir rondas y cargar acciones.</p>
     </div>
     <div>
@@ -565,6 +570,19 @@ function drawQR(){
   if(window.QRCode){$("qr").innerHTML="";new QRCode($("qr"),{text:url,width:240,height:240,correctLevel:QRCode.CorrectLevel.M});qrDone=true}
   else $("qr").hidden=true;
 }
+function resetTimer(){T={cur:-1,end:0,left:AGENDA[0][0]*60,run:false};saveT();warned=ended=allDone=false;$("toast").hidden=true;renderBar()}
+async function resetAll(btn){
+  if(btn.dataset.armed!=="1"){btn.dataset.armed="1";const o=btn.textContent;btn.textContent="¿Seguro? Se borra todo. Tocá de nuevo";setTimeout(()=>{btn.dataset.armed="";btn.textContent=o},5000);return}
+  btn.dataset.armed="";btn.textContent="Empezar de cero";
+  if(!fac){note("Para borrar los votos necesitás entrar con el PIN.");location.hash="facilitador";return}
+  try{await call({op:"round"})}catch(err){note(err.message==="Failed to fetch"?"Sin conexión, reintentá.":err.message);return}
+  try{Object.keys(localStorage).filter(k=>k.startsWith("bar.mine.")||k.startsWith("bar.id.")).forEach(k=>localStorage.removeItem(k))}catch(e){}
+  selfVote=false;editing=false;loadMine();resetTimer();
+  note("Listo: votos, resultados, acuerdos y acciones en cero, y la agenda reiniciada.");
+  location.hash="portada";renderAll();
+}
+$("resetAll").addEventListener("click",e=>resetAll(e.currentTarget));
+$("resetAll2").addEventListener("click",e=>resetAll(e.currentTarget));
 setInterval(tick,250);
 function renderAll(){renderRes();renderFac();renderAg();renderBar();renderVoter();prog();
   $("pNote").textContent=fac?"Con el PIN activo: al llegar a Lectura de resultados se muestran solos.":"Entrá con el PIN en Facilitador para que los resultados se muestren solos al llegar a ese bloque."}
