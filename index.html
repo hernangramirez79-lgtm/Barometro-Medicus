@@ -117,10 +117,17 @@ main{padding:12px 0 60px}
 .agd button{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:14px;align-items:center;text-align:start;padding:12px 16px;background:var(--card);border-color:transparent}
 .agd .n{width:36px;height:36px;border-radius:50%;border:4px solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800}
 .agd b{display:block;font-size:18px}.agd small{display:block;color:var(--mut);font-size:15px}
-.agd .vw{font-size:14px;color:var(--mut)}.agd .m{font-weight:800;font-size:18px;text-align:end;min-width:3.5em}
+.agd .vw{font-size:14px;color:var(--mut)}
+.agd li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+.agd .mi{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:10px;padding:0 12px;font-weight:600;color:var(--mut)}
+.agd .mi input{width:4.2em;font-weight:800;font-size:18px;text-align:center;padding:6px}
+.agd .mi.ch input{border-color:var(--b)}
 .agd .done{opacity:.55}.agd .done .n{background:var(--ink);color:var(--bg)}
 .agd .cur{border-color:var(--b);background:color-mix(in srgb,var(--b) 10%,var(--bg))}.agd .cur .n{border-color:var(--b);background:var(--b);color:#fff}
 @media(max-width:600px){.agd button{grid-template-columns:40px minmax(0,1fr) auto}.agd .vw{display:none}}
+.agd button{grid-template-columns:44px minmax(0,1fr) auto}
+.tot{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:12px;font-size:17px}
+.tot b{font-size:22px}.tot .ov{color:var(--r)}
 .setup{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:18px}
 .setup label{display:flex;gap:10px;align-items:center;font-weight:600}.setup input{width:6em}
 .vp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center;background:var(--card);border-radius:18px;padding:24px;margin-bottom:24px}
@@ -133,9 +140,10 @@ main{padding:12px 0 60px}
 .done .ok{width:64px;height:64px;border-radius:50%;background:var(--g);color:#fff;font-size:36px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
 </style>
 <section id="v-portada" hidden>
-  <p class="muted" style="margin:0 0 4px">Agenda de la retro · 1 h 30 min</p>
+  <p class="muted" style="margin:0 0 4px" id="agHead">Agenda de la retro · 1 h 30 min</p>
   <h2>De qué vamos a hablar hoy</h2>
   <ol class="agd" id="agd"></ol>
+  <div class="tot"><span>Total: <b id="agTot">90 min</b></span><span class="muted small" id="agDiff"></span><button type="button" id="agReset">Volver a los tiempos originales</button></div>
   <div class="setup">
     <button type="button" id="resetAll2">Empezar de cero</button>
     <label for="expected">Participantes esperados <input id="expected" type="number" min="0" max="99" inputmode="numeric" placeholder="12"></label>
@@ -509,7 +517,12 @@ function renderAg(){
 $("agList").addEventListener("click",e=>{const b=e.target.closest("[data-ag]");if(!b||!fac)return;b.disabled=true;facCall({op:"toggleAgr",text:b.dataset.ag})});
 $("agForm").addEventListener("submit",async e=>{e.preventDefault();const t=$("agText").value.trim();if(!t)return;await facCall({op:"toggleAgr",text:t,add:true});$("agText").value=""});
 /* agenda, reloj y sonidos */
-let T={cur:-1,end:0,left:AGENDA[0][0]*60,run:false};
+const PLAN=90;
+let MIN=AGENDA.map(a=>a[0]);
+try{const m=JSON.parse(ls.get("bar.mins")||"null");if(Array.isArray(m)&&m.length===AGENDA.length&&m.every(x=>x>=1&&x<=120))MIN=m}catch(e){}
+const totMin=()=>MIN.reduce((a,b)=>a+b,0);
+const hm=n=>n>=60?`${Math.floor(n/60)} h${n%60?" "+n%60+" min":""}`:`${n} min`;
+let T={cur:-1,end:0,left:MIN[0]*60,run:false};
 try{const t=JSON.parse(ls.get("bar.timer")||"null");if(t&&t.cur<AGENDA.length)T=t}catch(e){}
 let warned=false,ended=false,allDone=false,actx=null;
 const saveT=()=>ls.set("bar.timer",JSON.stringify(T));
@@ -523,7 +536,7 @@ const mm=x=>{const a=Math.abs(Math.round(x));return(x<0?"−":"")+String(Math.fl
 const expected=()=>Math.max(0,parseInt(ls.get("bar.expected")||"0",10)||0);
 function go(i){
   if(i<0||i>=AGENDA.length)return;
-  T={cur:i,left:AGENDA[i][0]*60,run:true,end:Date.now()+AGENDA[i][0]*60000};saveT();
+  T={cur:i,left:MIN[i]*60,run:true,end:Date.now()+MIN[i]*60000};saveT();
   warned=ended=allDone=false;$("toast").hidden=true;snd("start");
   const v=AGENDA[i][3];
   if(v==="resultados"&&fac&&!cfg.reveal)facCall({op:"reveal",value:true});
@@ -538,19 +551,26 @@ function tick(){
 }
 function renderBar(){
   const c=T.cur,a=AGENDA[c];
-  $("clk").textContent=c<0?"90:00":mm(T.left);
+  $("clk").textContent=c<0?mm(totMin()*60):mm(T.left);
   $("clk").className="clk"+(c<0?"":T.left<0?" over":T.left<=60?" warn":"");
   $("bName").textContent=c<0?"Retro sin iniciar":`${c+1}/${AGENDA.length} · ${a[1]}`;
-  $("bNext").textContent=c<0?"1 h 30 min · 10 bloques":c<AGENDA.length-1?`Sigue: ${AGENDA[c+1][1]} (${AGENDA[c+1][0]} min)`:"Último bloque";
+  $("bNext").textContent=c<0?`${hm(totMin())} · ${AGENDA.length} bloques`:c<AGENDA.length-1?`Sigue: ${AGENDA[c+1][1]} (${MIN[c+1]} min)`:"Último bloque";
   $("bPlay").textContent=c<0?"Iniciar":T.run?"Pausar":"Reanudar";
-  $("pgb").style.width=c<0?"0":Math.min(100,(1-T.left/(a[0]*60))*100)+"%";
+  $("pgb").style.width=c<0?"0":Math.min(100,(1-T.left/(MIN[c]*60))*100)+"%";
   const isVote=c>=0&&a[3]==="votar",n=expected();
   $("vCount").hidden=!isVote;
   $("vCount").textContent=n?`${total} de ${n} votaron`:`${total} votaron`;
   $("vCount").classList.toggle("full",n>0&&total>=n);
   if(isVote&&n>0&&total>=n&&!allDone){allDone=true;snd("all");$("toast").hidden=false}
   if(!isVote)$("toast").hidden=true;
-  $("agd").innerHTML=AGENDA.map(([m,nm,d,v],i)=>`<li><button type="button" data-i="${i}" class="${i<c?"done":i===c?"cur":""}"><span class="n">${i<c?"✓":i+1}</span><span><b>${nm}</b><small>${d}</small></span><span class="vw">${VN[v]}</span><span class="m">${m} min</span></button></li>`).join("");
+  const key=c+"|"+MIN.join(",");
+  if(key!==agKey&&!document.activeElement?.matches?.("#agd input")){agKey=key;
+    $("agd").innerHTML=AGENDA.map(([m0,nm,d,v],i)=>`<li><button type="button" data-i="${i}" class="${i<c?"done":i===c?"cur":""}"><span class="n">${i<c?"✓":i+1}</span><span><b>${nm}</b><small>${d}</small></span><span class="vw">${VN[v]}</span></button><label class="mi${MIN[i]!==m0?" ch":""}"><input type="number" inputmode="numeric" min="1" max="120" step="1" data-m="${i}" value="${MIN[i]}" aria-label="Minutos de ${nm}">min</label></li>`).join("");}
+  const tt=totMin(),df=tt-PLAN;
+  $("agTot").textContent=hm(tt);$("agHead").textContent="Agenda de la retro · "+hm(tt);
+  $("agDiff").textContent=df?(df>0?`${df} min más que la 1 h 30 planificada`:`${-df} min menos que la 1 h 30 planificada`):"Justo 1 h 30";
+  $("agDiff").className=df>0?"small ov":"muted small";
+  $("agReset").hidden=MIN.every((m,i)=>m===AGENDA[i][0]);
   $("vpCount").textContent=n?`${total} de ${n}`:total;
   $("vpSub").textContent=total===1&&!n?"votó":"votaron";
   $("vpTeams").textContent=TEAMS.map(t=>`${t}: ${counts[t]||0}`).join(" · ");
@@ -560,7 +580,15 @@ $("bPlay").addEventListener("click",()=>{if(T.cur<0)return go(0);
 $("bNextBtn").addEventListener("click",()=>go(Math.min(AGENDA.length-1,T.cur+1)));
 $("bPrev").addEventListener("click",()=>go(Math.max(0,T.cur-1)));
 $("toastGo").addEventListener("click",()=>go(T.cur+1));
+let agKey="";
 $("agd").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b)go(+b.dataset.i)});
+function setMin(i,v){v=Math.round(+v);if(!(v>=1&&v<=120))return;const d=v-MIN[i];if(!d)return;MIN[i]=v;ls.set("bar.mins",JSON.stringify(MIN));
+  if(i===T.cur){if(T.run)T.end+=d*60000;T.left+=d*60;if(T.left>60)warned=false;if(T.left>0)ended=false;saveT()}
+  if(T.cur<0){T.left=MIN[0]*60;saveT()}
+  renderBar()}
+$("agd").addEventListener("change",e=>{const t=e.target.closest("input[data-m]");if(t){setMin(+t.dataset.m,t.value);t.value=MIN[+t.dataset.m]}});
+$("agd").addEventListener("focusout",()=>setTimeout(()=>{agKey="";renderBar()},0));
+$("agReset").addEventListener("click",()=>{AGENDA.forEach((a,i)=>setMin(i,a[0]));agKey="";renderBar()});
 $("expected").value=expected()||"";
 $("expected").addEventListener("input",()=>{ls.set("bar.expected",$("expected").value);allDone=false;renderBar()});
 let qrDone=false;
@@ -570,7 +598,7 @@ function drawQR(){
   if(window.QRCode){$("qr").innerHTML="";new QRCode($("qr"),{text:url,width:240,height:240,correctLevel:QRCode.CorrectLevel.M});qrDone=true}
   else $("qr").hidden=true;
 }
-function resetTimer(){T={cur:-1,end:0,left:AGENDA[0][0]*60,run:false};saveT();warned=ended=allDone=false;$("toast").hidden=true;renderBar()}
+function resetTimer(){T={cur:-1,end:0,left:MIN[0]*60,run:false};saveT();warned=ended=allDone=false;$("toast").hidden=true;renderBar()}
 async function resetAll(btn){
   if(btn.dataset.armed!=="1"){btn.dataset.armed="1";const o=btn.textContent;btn.textContent="¿Seguro? Se borra todo. Tocá de nuevo";setTimeout(()=>{btn.dataset.armed="";btn.textContent=o},5000);return}
   btn.dataset.armed="";btn.textContent="Empezar de cero";
