@@ -136,6 +136,7 @@ main{padding:12px 0 60px}
 .vp .big{font-size:clamp(56px,9vw,96px);font-weight:800;line-height:1}
 .vp .url{font-size:18px;font-weight:600;word-break:break-all;color:var(--b)}
 @media(max-width:700px){.vp{grid-template-columns:minmax(0,1fr)}}
+.vst{display:inline-block;font-weight:700;font-size:15px;border-radius:99px;padding:6px 14px;margin:0 0 10px}.vst.on{background:var(--g);color:#fff}.vst.off{background:var(--line);color:var(--ink)}
 .done{background:var(--card);border-radius:18px;padding:32px 24px;text-align:center;margin-top:12px}
 .done .ok{width:64px;height:64px;border-radius:50%;background:var(--g);color:#fff;font-size:36px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
 </style>
@@ -155,6 +156,7 @@ main{padding:12px 0 60px}
     <div class="vp">
       <div id="qr" aria-label="Código QR para votar"></div>
       <div>
+        <p class="vst" id="vpState"></p>
         <p class="muted" style="margin:0">Escaneá el QR o entrá a</p>
         <p class="url" id="voteUrl"></p>
         <div class="big" id="vpCount">0</div>
@@ -162,7 +164,14 @@ main{padding:12px 0 60px}
         <p class="muted small" id="vpTeams" style="margin-top:8px"></p>
       </div>
     </div>
-    <button type="button" id="selfVote">Votar yo también</button>
+    <div class="ctl"><button type="button" class="pri" id="vpOpen" hidden>Abrir votación</button><button type="button" id="selfVote">Votar yo también</button></div>
+  </div>
+  <div id="wait" hidden>
+    <div class="done">
+      <div class="ok" aria-hidden="true" style="background:var(--cel)">⏳</div>
+      <h2>La votación todavía no empezó</h2>
+      <p class="muted" style="font-size:18px;margin:10px 0 0" id="waitSub">Esperá la indicación del facilitador. Esta pantalla se actualiza sola cuando se abra.</p>
+    </div>
   </div>
   <div id="done" hidden>
     <div class="done">
@@ -321,6 +330,7 @@ form.add input:first-child{grid-column:1/-1}
       <div class="ctl">
         <button class="pri" id="revealBtn">Mostrar resultados</button>
         <button id="roundBtn">Nueva ronda</button>
+        <button type="button" id="openBtn">Abrir votación</button>
       </div>
       <div class="ctl" style="margin-top:4px">
         <button type="button" id="resetAll" style="border-color:var(--r);color:var(--r);font-weight:600">Empezar de cero</button>
@@ -360,7 +370,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const ss=(o)=>({get(k){try{return o.getItem(k)}catch(e){return null}},set(k,v){try{o.setItem(k,v)}catch(e){}}});
 let ls,sess;try{ls=ss(localStorage);sess=ss(sessionStorage)}catch(e){ls=sess={get(){return null},set(){}}}
 
-let cfg={round:"",reveal:false},votes=null,acts=[],agr=[],counts={},total=0,fac=false,ready=false;
+let cfg={round:"",reveal:false,open:false},votes=null,acts=[],agr=[],counts={},total=0,fac=false,ready=false;
 let pin=sess.get("bar.pin")||"",team=ls.get("bar.team"),mine={},sc={},tx={},filter="Ambos",sentOnce=false,busy=false;
 const ok=API.startsWith("https://script.google.com/");
 
@@ -372,7 +382,7 @@ async function call(body){
 }
 function apply(d){
   const old=cfg.round;
-  cfg={round:d.round,reveal:d.reveal};fac=d.fac;votes=d.votes;acts=d.actions||[];agr=d.agreements||[];counts=d.counts||{};total=d.total||0;
+  cfg={round:d.round,reveal:d.reveal,open:!!d.open};fac=d.fac;votes=d.votes;acts=d.actions||[];agr=d.agreements||[];counts=d.counts||{};total=d.total||0;
   if(!ready||old!==cfg.round){ready=true;loadMine()}
   $("conn").textContent="Conectado";renderAll();
 }
@@ -421,7 +431,7 @@ function prog(){
   if(busy)return;
   const n=Object.keys(mine).length,m=Object.keys(sc).length,k=TQ.filter(([id])=>tOk(id)).length,b=$("sendBtn");
   $("prog").textContent=`${n} de ${CARDS.length} cartas · ${m} de ${SQ.length} frases · ${k} de ${TQ.length} preguntas abiertas`;
-  b.disabled=n<CARDS.length||m<SQ.length||k<TQ.length||!ready||cfg.reveal;
+  b.disabled=n<CARDS.length||m<SQ.length||k<TQ.length||!ready||cfg.reveal||!cfg.open;
   b.textContent=cfg.reveal?"Votación cerrada":sentOnce?"Actualizar votos":"Enviar votos";
 }
 $("teams").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;team=b.dataset.t;ls.set("bar.team",team);renderTeams()});
@@ -441,8 +451,13 @@ function renderVoter(){
   $("votePanel").hidden=!panel;
   $("selfVote").textContent=selfVote?"Ocultar mi votación":"Votar yo también";
   const showDone=sentOnce&&!editing&&(!facMode||selfVote);
-  $("done").hidden=!showDone;
-  $("voteForm").hidden=showDone||(panel&&!selfVote);
+  const showWait=!showDone&&!cfg.open&&!cfg.reveal&&(!facMode||selfVote);
+  $("done").hidden=!showDone;$("wait").hidden=!showWait;
+  $("waitSub").textContent=ready?"Esperá la indicación del facilitador. Esta pantalla se actualiza sola cuando se abra.":"Conectando…";
+  $("voteForm").hidden=showDone||showWait||(panel&&!selfVote);
+  $("vpState").textContent=cfg.reveal?"Votación cerrada: los resultados ya se muestran.":cfg.open?"Votación abierta":"Votación cerrada: se abre sola al iniciar este bloque.";
+  $("vpState").className="vst "+(cfg.open&&!cfg.reveal?"on":"off");
+  $("vpOpen").hidden=!fac||cfg.reveal;$("vpOpen").textContent=cfg.open?"Cerrar votación":"Abrir votación";
   $("editVote").hidden=cfg.reveal;
   $("doneSub").textContent=cfg.reveal?"La votación ya cerró. Mirá los resultados en la pantalla compartida.":"Mirá la pantalla compartida. Hasta que se muestren los resultados podés cambiar tus votos.";
 }
@@ -488,6 +503,7 @@ function actsHtml(del){
 function renderFac(){
   $("live").innerHTML=`<div><b>${total}</b><span class="muted">votos recibidos</span></div>`+TEAMS.map(t=>`<div><b>${counts[t]||0}</b><span class="muted">${t}</span></div>`).join("");
   $("revealBtn").textContent=cfg.reveal?"Ocultar resultados":"Mostrar resultados";
+  $("openBtn").textContent=cfg.open?"Cerrar votación":"Abrir votación";$("openBtn").disabled=!fac||cfg.reveal;
   ["revealBtn","roundBtn"].forEach(id=>$(id).disabled=!fac);
   $("addAct").hidden=!fac;$("pinForm").hidden=fac;
   if(fac)$("ownerNote").textContent="Modo facilitador activo.";
@@ -497,6 +513,9 @@ const note=t=>$("ownerNote").textContent=t;
 async function facCall(body){try{await call(body)}catch(err){note(err.message==="Failed to fetch"?"Sin conexión, reintentá.":err.message)}}
 $("pinForm").addEventListener("submit",async e=>{e.preventDefault();pin=$("pin").value.trim();
   try{await call({op:"login"});sess.set("bar.pin",pin);$("pin").value=""}catch(err){pin="";note(err.message)}});
+const toggleOpen=()=>facCall({op:"open",value:!cfg.open});
+$("openBtn").addEventListener("click",toggleOpen);
+$("vpOpen").addEventListener("click",toggleOpen);
 $("revealBtn").addEventListener("click",async()=>{const show=!cfg.reveal;await facCall({op:"reveal",value:show});if(show&&cfg.reveal&&facMode)location.hash="resultados"});
 let armed=false;
 $("roundBtn").addEventListener("click",()=>{if(!armed){armed=true;$("roundBtn").textContent="¿Seguro? Tocá de nuevo";setTimeout(()=>{armed=false;$("roundBtn").textContent="Nueva ronda"},4000);return}
@@ -540,6 +559,7 @@ function go(i){
   warned=ended=allDone=false;$("toast").hidden=true;snd("start");
   const v=AGENDA[i][3];
   if(v==="resultados"&&fac&&!cfg.reveal)facCall({op:"reveal",value:true});
+  if(v==="votar"&&fac&&!cfg.open&&!cfg.reveal)facCall({op:"open",value:true});
   if(location.hash!=="#"+v)location.hash=v;
   renderBar();
 }
