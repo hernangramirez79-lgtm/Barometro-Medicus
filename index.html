@@ -153,7 +153,7 @@ html{scroll-padding-bottom:110px}
     <p class="muted" style="margin:6px 0 0">Este es el circuito propuesto. Leelo y contanos qué pensás respondiendo las preguntas de abajo.</p>
     <div class="flow">
       <div><b>1 · Mail</b><p>Pedido formal con plantilla al mail del PO.</p></div>
-      <div><b>2 · Recepción</b><p>El PO confirma en 2 días hábiles.</p></div>
+      <div><b>2 · Recepción</b><p>En hasta 2 días hábiles el PO responde: confirma que lo recibió, si está completo y cómo sigue.</p></div>
       <div><b>3 · Análisis</b><p>Reunión breve PO, área y squad si hace falta.</p></div>
       <div><b>4 · Decisión</b><p>Entra al backlog o se explica por qué no.</p></div>
       <div><b>5 · Seguimiento</b><p>Estado en el tablero y en las reviews.</p></div>
@@ -213,8 +213,11 @@ html{scroll-padding-bottom:110px}
 .bar .y{color:#111}
 .tg{font-size:12px;font-weight:700;border-radius:99px;padding:2px 8px;margin-inline-start:6px;white-space:nowrap}
 .tg.r{background:color-mix(in srgb,var(--r) 15%,var(--bg));color:var(--r)}.tg.g{background:color-mix(in srgb,var(--g) 15%,var(--bg));color:var(--g)}
-.srow{display:grid;grid-template-columns:minmax(0,1fr) 4em 9em;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
-.avg{font-weight:800;font-size:20px;text-align:end}.avg.lo{color:var(--vio)}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) 5em 9em;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.avg{font-weight:800;font-size:20px;text-align:end;line-height:1.1}.avg.lo{color:var(--vio)}
+.avg .vd{display:block;font-size:11px;font-weight:700;color:var(--mut)}.avg.lo .vd{color:var(--vio)}
+.how{background:var(--card);border-radius:12px;padding:12px 14px;margin:0 0 8px;font-size:15px}
+.how .dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 4px 0 2px;vertical-align:-1px}
 .tm{font-size:13px;color:var(--mut);text-align:end}
 .ans{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:6px}
 .ans li{background:var(--card);border-radius:10px;padding:8px 12px}
@@ -224,7 +227,9 @@ html{scroll-padding-bottom:110px}
   header,#survey,.nav,#facTop,.noprint{display:none!important}
   #report{border:0;margin:0}
   body{font-size:12pt;background:#fff;color:#000}
-  .bar span,.dot,.tg{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .bar span,.dot,.tg,.flow div,.notes div,.how{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #report .flow{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}#report .flow div{padding:10px}#report .flow b{font-size:14px}#report .flow p{font-size:12px}
+  #report .flow,#report .notes{break-inside:avoid}
   #report h3{break-after:avoid}.rrow,.srow,.ans li{break-inside:avoid}
 }
 </style>
@@ -269,7 +274,7 @@ const CARDS=[["c1", "Confianza", "Tenemos el coraje de ser honestos con los dem�
 const SQ=[["s1", "Lo que buscamos con Scrum", "Un único punto de entrada: el PO"], ["s2", "Lo que buscamos con Scrum", "Un backlog ordenado y visible para todos"], ["s3", "Lo que buscamos con Scrum", "Entregas cada 2 semanas, validadas por el negocio"], ["s4", "Lo que buscamos con Scrum", "Previsibilidad con datos del propio equipo"], ["s5", "Lo que buscamos con Scrum", "Equipos enfocados que mejoran siempre"], ["s6", "Cómo llega el trabajo", "Los pedidos llegan formalmente al PO, no por atajos"], ["s7", "Cómo llega el trabajo", "Las prioridades son claras y no cambian a mitad del sprint"], ["s8", "Cómo llega el trabajo", "Cada historia tiene criterios de aceptación claros antes de empezar"], ["s9", "Estimación y puntos de historia", "Estimamos en puntos de historia entre todo el equipo"], ["s10", "Estimación y puntos de historia", "Todos entendemos qué representa un punto para nosotros (tenemos historias de referencia)"], ["s11", "Estimación y puntos de historia", "Dividimos las historias grandes antes de meterlas en el sprint"], ["s12", "Estimación y puntos de historia", "Usamos la velocidad para planificar, no para medir personas ni comparar equipos"], ["s13", "Estimación y puntos de historia", "Nuestras estimaciones se parecen a lo que realmente pasa en el sprint"], ["s14", "Cómo trabajamos en el sprint", "El objetivo del sprint es claro y lo usamos para decidir"], ["s15", "Cómo trabajamos en el sprint", "La daily nos sirve para coordinar, no para reportar"], ["s16", "Cómo trabajamos en el sprint", "Los impedimentos se destraban rápido"], ["s17", "Cómo trabajamos en el sprint", "Tenemos una Definición de Hecho y la respetamos"], ["s18", "Relación con el negocio", "El negocio participa en la review y nos da feedback real"], ["s19", "Relación con el negocio", "Entendemos el impacto de lo que entregamos en los asociados"], ["s20", "Relación con el negocio", "Lo que nos comprometemos a entregar, lo entregamos"], ["s21", "Con proveedores y otros equipos", "Softtek, Koala y otros equipos trabajan alineados con nuestro sprint"], ["s22", "Con proveedores y otros equipos", "Las dependencias con otros equipos se ven y se gestionan a tiempo"], ["s23", "Mejora", "Las acciones de la retro se cumplen"], ["s24", "Mejora", "Scrum nos ayuda más de lo que nos complica"], ["s25", "Nuestros valores", "Compromiso. Nos comprometemos con el objetivo del sprint y nos apoyamos para cumplirlo."], ["s26", "Nuestros valores", "Foco. Trabajamos en lo que está en el sprint y evitamos abrir frentes por fuera."], ["s27", "Nuestros valores", "Apertura. Hacemos visible el trabajo, los problemas y los riesgos, aunque no sean buenas noticias."], ["s28", "Nuestros valores", "Respeto. Respetamos el conocimiento, el tiempo y las opiniones de cada uno."], ["s29", "Nuestros valores", "Coraje. Nos animamos a decir que no, a plantear problemas difíciles y a pedir ayuda."]];
 const MQ="¿Cómo lo hacemos en Medicus?";
 const TQ=[["s1","s1",MQ],["s2","s2",MQ],["s3","s3",MQ],["s4","s4",MQ],["s5","s5",MQ],["w1","s8","En Medicus, ¿cómo nos llega el trabajo?"]];
-const DQ=[["d1","¿Qué paso de este circuito se saltea más hoy? ¿Por qué?"],["d2","Cuando un pedido nos llega por Teams o en el pasillo, ¿qué hacemos? ¿Qué deberíamos responder?"],["d3","¿Los 2 días hábiles de confirmación son realistas para el PO?"],["d4","¿Qué le falta o le sobra a la plantilla?"],["d5","¿Cómo le contamos este circuito a las áreas, Softtek y Koala?"],["d6","¿Qué necesitamos para arrancar 2027 trabajando así?"]];
+const DQ=[["d1","¿Qué paso de este circuito se saltea más hoy? ¿Por qué?"],["d2","Cuando un pedido nos llega por Teams o en el pasillo, ¿qué hacemos? ¿Qué deberíamos responder?"],["d3","Cuando llega un pedido, el PO responde en hasta 2 días hábiles para confirmar que lo recibió, si está completo y cómo sigue. ¿Te parece realista ese plazo? ¿Por qué?"],["d4","¿Qué le falta o le sobra a la plantilla?"],["d5","¿Cómo le contamos este circuito a las áreas, Softtek y Koala?"],["d6","¿Qué necesitamos para arrancar 2027 trabajando así?"]];
 const AC=[["Reuniones", ["Si no puedo asistir, aviso antes y me pongo al día."]], ["Comunicación", ["Respondemos los mensajes del equipo dentro del día.", "Las decisiones importantes quedan por escrito (Jira, Confluence, mail).", "Usamos el canal del equipo para temas de trabajo, no los chats privados."]], ["Trabajo", ["El tablero siempre refleja el estado real.", "Terminamos antes de empezar algo nuevo.", "Nada pasa a Hecho si no cumple la Definición de Hecho.", "Si me trabo más de medio día, pido ayuda."]], ["Convivencia", ["Respetamos los horarios y la desconexión fuera del horario laboral.", "Las críticas son a las ideas o al proceso, nunca a las personas.", "Celebramos los logros del equipo."]]];
 const AGR=[];AC.forEach(([g,l])=>l.forEach(t=>AGR.push(["a"+(AGR.length+1),g,t])));
 const STEPS=["Equipo","Barómetro","Scrum y valores","Pedidos","Acuerdos","Enviar"];
@@ -436,6 +441,15 @@ function renderFac(){
 /* ---------- informe ---------- */
 const pct=(a,b)=>b?Math.round(a/b*100):0;
 const f1=x=>x.toFixed(1).replace(".",",");
+const CIRC=`<div class="flow">
+<div><b>1 · Mail</b><p>Pedido formal con plantilla al mail del PO.</p></div>
+<div><b>2 · Recepción</b><p>En hasta 2 días hábiles el PO responde: confirma que lo recibió, si está completo y cómo sigue.</p></div>
+<div><b>3 · Análisis</b><p>Reunión breve PO, área y squad si hace falta.</p></div>
+<div><b>4 · Decisión</b><p>Entra al backlog o se explica por qué no.</p></div>
+<div><b>5 · Seguimiento</b><p>Estado en el tablero y en las reviews.</p></div></div>
+<div class="notes"><div class="dark"><b>Teams, chat, llamadas o charlas de pasillo no cuentan como pedido.</b> Se derivan siempre al PO.</div>
+<div style="background:var(--card)"><b>La plantilla:</b> problema, afectados, resultado esperado, impacto, urgencia, restricciones y referente.</div></div>`;
+const verdict=a=>a>=4?"Pasa":a>=3?"A medias":"No pasa";
 const avgOf=(vs,id)=>{const xs=vs.map(v=>+v.s[id]).filter(x=>x>=1&&x<=5);return xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:0};
 const list=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" y "+a[a.length-1];
 function renderReport(){
@@ -470,9 +484,9 @@ function renderReport(){
 <li><b>Clima general del barómetro:</b> ${pct(all.g,T)}% de los votos fue verde, ${pct(all.y,T)}% amarillo y ${pct(all.r,T)}% colorado.</li>
 <li><b>Fortalezas del equipo:</b> ${list(best.slice(0,3).map(k=>`${k.n} (${k.gp}% verde)`))}.</li>
 <li><b>Para trabajar:</b> ${list(worst.slice(0,3).map(k=>`${k.n} (${k.rp}% colorado)`))}.</li>
-<li><b>Scrum, lo más bajo:</b> ${list(sLow.map(x=>`“${x.q}” (${f1(x.av)})`))}.</li>
-<li><b>Scrum, lo más alto:</b> ${list(sHigh.map(x=>`“${x.q}” (${f1(x.av)})`))}.</li>
-<li><b>Valores:</b> el más fuerte es ${sname(vSort[0].q)} (${f1(vSort[0].av)}) y el más débil ${sname(vSort[vSort.length-1].q)} (${f1(vSort[vSort.length-1].av)}).</li>
+<li><b>Lo que hoy menos pasa en Medicus:</b> ${list(sLow.map(x=>`“${x.q}” (${f1(x.av)} de 5)`))}.</li>
+<li><b>Lo que hoy mejor funciona en Medicus:</b> ${list(sHigh.map(x=>`“${x.q}” (${f1(x.av)} de 5)`))}.</li>
+<li><b>Valores que hoy se viven en el equipo:</b> el más fuerte es ${sname(vSort[0].q)} (${f1(vSort[0].av)}) y el más débil ${sname(vSort[vSort.length-1].q)} (${f1(vSort[vSort.length-1].av)}).</li>
 <li><b>Acuerdos más elegidos:</b> ${list(top5.map(x=>`“${x.t}” (${pct(x.n,N)}%)`))}.</li>
 ${diffs.length?`<li><b>Donde más se diferencian los equipos:</b> ${list(diffs.map(x=>`${x.n} (${TEAMS[0]} ${x.a}% verde vs ${TEAMS[1]} ${x.b}%)`))}.</li>`:""}
 </ul>`;
@@ -480,7 +494,7 @@ ${diffs.length?`<li><b>Donde más se diferencian los equipos:</b> ${list(diffs.m
   h+=`<h3>2. Propuesta para la reunión</h3><ol class="pts">
 <li><b>Presentar los resultados (10 min):</b> participación, clima general y fortalezas.</li>
 <li><b>Conversar las cartas críticas (20 min):</b> ${list(worst.slice(0,3).map(k=>k.n))}. Pregunta guía: ¿qué tendría que pasar para que estén en verde?</li>
-<li><b>Scrum en Medicus (15 min):</b> ${list(sLow.map(x=>`“${x.q}”`))}, apoyándose en las respuestas abiertas.</li>
+<li><b>Scrum en Medicus (15 min):</b> lo que hoy menos pasa: ${list(sLow.map(x=>`“${x.q}”`))}. Pregunta guía: ¿por qué hoy no pasa y qué haría falta para que pase? Apoyarse en las respuestas abiertas.</li>
 <li><b>Circuito de pedidos (15 min):</b> repasar las respuestas de la sección 6 y acordar cómo se comunica.</li>
 <li><b>Ratificar acuerdos (10 min):</b> ${list(top5.map(x=>`“${x.t}”`))}.</li>
 <li><b>Acciones 2027 (10 min):</b> una o dos acciones concretas con responsable y fecha.</li>
@@ -492,12 +506,15 @@ ${diffs.length?`<li><b>Donde más se diferencian los equipos:</b> ${list(diffs.m
 <div class="tm">${both?TEAMS.map((t,j)=>`${t.split(" ")[0]} ${k.gt[j]}%`).join(" · "):`${k.tt} votos`}</div></div>`).join("");
   // 4 scrum detalle
   let g="";
-  h+=`<h3>4. Scrum y valores</h3><p class="muted small" style="margin:0 0 4px">Promedio de 1 a 5. En violeta, debajo de 3.</p>`+sq.map(x=>(x.gr!==g?`<h4>${g=x.gr}</h4>`:"")+`<div class="srow"><div>${x.q}<div class="bar" style="height:10px;margin-top:5px">${x.d.map((c,k)=>c?`<span style="width:${pct(c,x.d.reduce((a,b)=>a+b,0))}%;background:${SC[k]}"></span>`:"").join("")}</div>${x.na?`<span class="muted small">No aplica: ${x.na} ${x.na===1?"persona":"personas"}${filter==="Ambos"?" de "+NA_TEAM:""}</span>`:""}</div><div class="avg${x.av&&x.av<3?" lo":""}">${x.av?f1(x.av):"–"}</div><div class="tm">${both?TEAMS.map((t,j)=>`${t.split(" ")[0]} ${x.tav[j]==null?"–":f1(x.tav[j])}`).join(" · "):""}</div></div>`).join("");
+  h+=`<h3>4. Scrum y valores: ¿esto pasa hoy en Medicus?</h3>
+<div class="how"><p style="margin:0 0 6px"><b>Qué se midió:</b> para cada frase, cada persona indicó cuánto de acuerdo está con que <b>eso pasa hoy en Medicus</b>. No mide si la idea le parece bien, sino si hoy ocurre.</p>
+<p style="margin:0 0 6px"><b>Cómo leer el número:</b> es el promedio de 1 a 5. <b>4 o más:</b> pasa. <b>Entre 3 y 4:</b> pasa a medias. <b>Menos de 3</b> (en violeta): hoy no pasa.</p>
+<p style="margin:0"><b>La barra</b> muestra cómo votaron: ${SL.map((l,k)=>`<i class="dot" style="background:${SC[k]}"></i>${k+1} ${l.toLowerCase()}`).join(" · ")}.</p></div>`+sq.map(x=>(x.gr!==g?`<h4>${g=x.gr}</h4>`:"")+`<div class="srow"><div>${x.q}<div class="bar" style="height:10px;margin-top:5px">${x.d.map((c,k)=>c?`<span style="width:${pct(c,x.d.reduce((a,b)=>a+b,0))}%;background:${SC[k]}"></span>`:"").join("")}</div>${x.na?`<span class="muted small">No aplica: ${x.na} ${x.na===1?"persona":"personas"}${filter==="Ambos"?" de "+NA_TEAM:""}</span>`:""}</div><div class="avg${x.av&&x.av<3?" lo":""}">${x.av?f1(x.av):"–"}<small class="vd">${x.av?verdict(x.av):""}</small></div><div class="tm">${both?TEAMS.map((t,j)=>`${t.split(" ")[0]} ${x.tav[j]==null?"–":f1(x.tav[j])}`).join(" · "):""}</div></div>`).join("");
   // 5 respuestas abiertas
   const ansList=(k,id)=>{const a=vs.map(v=>({x:(v[k]||{})[id],t:v.team})).filter(o=>okT(o.x));return `<ul class="ans">${a.map(o=>`<li>${esc(o.x)}${filter==="Ambos"?`<i>${esc(o.t)}</i>`:""}</li>`).join("")}</ul>`};
-  h+=`<h3>5. ¿Cómo lo hacemos en Medicus?</h3>`+TQ.map(([id,after,lab])=>{const s=SQ.find(x=>x[0]===after);return `<h4>${lab===MQ?`${esc(s[2])}`:esc(lab)} <span class="muted small" style="font-weight:400">· promedio ${f1(avgOf(vs,after))}</span></h4>${ansList("t",id)}`}).join("");
+  h+=`<h3>5. ¿Cómo lo hacemos en Medicus?</h3>`+TQ.map(([id,after,lab])=>{const s=SQ.find(x=>x[0]===after);return `<h4>${lab===MQ?`${esc(s[2])}`:esc(lab)} <span class="muted small" style="font-weight:400">· ¿pasa hoy en Medicus? ${f1(avgOf(vs,after))} de 5 (${verdict(avgOf(vs,after))})</span></h4>${ansList("t",id)}`}).join("");
   // 6 pedidos
-  h+=`<h3>6. Cómo entra un pedido al squad</h3>`+DQ.map(([id,q],i)=>`<h4>${i+1}. ${esc(q)}</h4>${ansList("d",id)}`).join("");
+  h+=`<h3>6. Cómo entra un pedido al squad</h3><p class="muted small" style="margin:0">Este es el circuito propuesto que el equipo leyó antes de responder.</p>${CIRC}<h4 style="margin-top:22px">Qué respondió el equipo</h4>`+DQ.map(([id,q],i)=>`<h4>${i+1}. ${esc(q)}</h4>${ansList("d",id)}`).join("");
   // 7 acuerdos
   h+=`<h3>7. Acuerdos de trabajo elegidos</h3><p class="muted small" style="margin:0 0 6px">Cada persona eligió entre 4 y 5. Los 5 más votados quedan propuestos para ratificar.</p>`+ag.map((x,i)=>`<div class="rrow"><div>${esc(x.t)}${i<5&&x.n>0?'<span class="tg g">Para ratificar</span>':""}</div><div class="bar"><span style="width:${pct(x.n,N)}%;background:var(--b)">${x.n?pct(x.n,N)+"%":""}</span></div><div class="tm">${x.n} ${x.n===1?"voto":"votos"}</div></div>`).join("");
   // 8 mensajes
