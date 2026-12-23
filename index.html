@@ -69,12 +69,18 @@ header{padding:26px 0 0}
 .vote button[data-c=g][aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
 .vote button[data-c=y][aria-pressed=true]{background:var(--y);border-color:var(--y);color:#111}
 .vote button[data-c=r][aria-pressed=true]{background:var(--r);border-color:var(--r);color:#fff}
-.gh{font-size:16px;font-weight:800;margin:28px 0 4px;color:var(--b)}
+.gh{font-size:16px;font-weight:800;margin:28px 0 4px;color:var(--b);display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.mtag{font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;background:#152238;color:#fff}
+.ban{margin:36px 0 4px;background:#152238;color:#fff;border-radius:16px;padding:18px 20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.ban .ic{width:52px;height:52px;border-radius:50%;background:var(--cel);color:#152238;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800}
+.ban h3{margin:0;color:#fff;font-size:24px}.ban p{margin:4px 0 0;color:#c9d4e3}
 .q{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:14px;align-items:center;padding:10px 0;border-bottom:2px solid var(--line)}
 .q p{margin:0}
 .sc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 .sc button{padding:6px 0;font-weight:600}
 .sc button[aria-pressed=true]{background:var(--b);border-color:var(--b);color:#fff}
+.sc .na{grid-column:1/-1;font-size:14px}
+.sc .na[aria-pressed=true]{background:var(--mut);border-color:var(--mut)}
 @media(max-width:600px){.q{grid-template-columns:minmax(0,1fr)}}
 .oq{display:block;margin:10px 0 6px;padding:12px 14px;border-left:4px solid var(--cel);background:var(--card)}
 .oq label{display:block;font-weight:600;margin-bottom:6px}
@@ -309,7 +315,7 @@ function build(){
   $("cards").innerHTML=CARDS.map(([id,n,p,ng])=>`<article class="c" id="k-${id}" data-id="${id}" data-v="${A.a[id]||""}"><h3>${n}</h3><p>${p}</p><p class="neg">${ng}</p>
 <div class="vote">${["g","y","r"].map(c=>`<button type="button" data-c="${c}" aria-pressed="${A.a[id]===c}">${LAB[c]}</button>`).join("")}</div></article>`).join("");
   let g="";
-  $("sq").innerHTML=SQ.map(([id,gr,q])=>(gr!==g?`<div class="gh">${g=gr}</div>`:"")+`<div class="q" id="k-${id}" data-id="${id}"><p>${q}</p><div class="sc">${[1,2,3,4,5].map(v=>`<button type="button" data-n="${v}" aria-pressed="${A.s[id]===v}" aria-label="${q}: ${SL[v-1]}">${v}</button>`).join("")}</div></div>`
+  $("sq").innerHTML=SQ.map(([id,gr,q])=>(gr!==g?ghH(g=gr):"")+`<div class="q" id="k-${id}" data-id="${id}"><p>${q}</p><div class="sc">${[1,2,3,4,5].map(v=>`<button type="button" data-n="${v}" aria-pressed="${A.s[id]===v}" aria-label="${q}: ${SL[v-1]}">${v}</button>`).join("")}${naOn(id)?`<button type="button" class="na" data-n="0" aria-pressed="${A.s[id]===0}">No aplica</button>`:""}</div></div>`
     +TQ.filter(t=>t[1]===id).map(([tid,,lab])=>oq("t",tid,lab)).join("")).join("");
   $("dq").innerHTML=DQ.map(([id,q],i)=>oq("d",id,`${i+1}. ${q}`)).join("");
   g="";
@@ -318,6 +324,13 @@ function build(){
   document.querySelectorAll("textarea[data-k]").forEach(el=>{el.value=A[el.dataset.k][el.dataset.id]||"";cnt(el)});
   cnt($("msg"));renderAg();render();
 }
+const NA_ID="s21",NA_TEAM="Asociados";
+const naOn=id=>id===NA_ID&&A.team===NA_TEAM;
+const sOk=id=>A.s[id]>=1&&A.s[id]<=5||(A.s[id]===0&&naOn(id));
+const GROUPS=[...new Set(SQ.map(x=>x[1]))],MED_I=GROUPS.indexOf("Estimación y puntos de historia");
+function ghH(gr){const i=GROUPS.indexOf(gr);
+  return (i===MED_I?`<div class="ban"><div class="ic" aria-hidden="true">M</div><div><h3>En Medicus</h3><p>De acá en adelante, respondé pensando en cómo trabajamos hoy en Medicus, no en cómo debería ser.</p></div></div>`:"")
+    +`<div class="gh">${gr}${MED_I>=0&&i>=MED_I?'<span class="mtag">En Medicus</span>':""}</div>`}
 function oq(k,id,lab){return `<div class="oq" id="k-${k}${id}"><label for="x-${k}${id}">${lab} <span class="req">obligatoria</span></label><textarea id="x-${k}${id}" data-k="${k}" data-id="${id}" maxlength="${MAX}" rows="2" placeholder="Contá cómo pasa hoy, con un ejemplo si podés"></textarea><div class="cnt"><span>Mínimo ${MIN} caracteres</span><span class="n">0/${MAX}</span></div></div>`}
 function cnt(el){const n=el.value.length,box=el.closest(".oq");const c=box&&box.querySelector(".n,#msgN");if(c)c.textContent=`${n}/${MAX}`}
 function renderAg(){
@@ -328,7 +341,7 @@ function renderAg(){
 }
 
 /* ---------- eventos del formulario ---------- */
-$("teams").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;A.team=b.dataset.t;$("teams").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));save();hideErr()});
+$("teams").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const was=A.team;A.team=b.dataset.t;if(was!==A.team){if(!naOn(NA_ID)&&A.s[NA_ID]===0)delete A.s[NA_ID];build()}$("teams").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));save();hideErr()});
 $("cards").addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(!b)return;const c=b.closest(".c");A.a[c.dataset.id]=b.dataset.c;c.dataset.v=b.dataset.c;c.classList.remove("miss");c.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));save()});
 $("sq").addEventListener("click",e=>{const b=e.target.closest("button[data-n]");if(!b)return;const r=b.closest(".q");A.s[r.dataset.id]=+b.dataset.n;r.classList.remove("miss");r.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));save()});
 document.addEventListener("input",e=>{const el=e.target;
@@ -342,7 +355,7 @@ function missing(s){
   const m=[];
   if(s===0&&!A.team)m.push(["teams","Elegí tu equipo"]);
   if(s===1)CARDS.forEach(([id,n])=>{if(!A.a[id])m.push(["k-"+id,n])});
-  if(s===2){SQ.forEach(([id,,q])=>{if(!A.s[id])m.push(["k-"+id,q])});TQ.forEach(([id,,lab])=>{if(!okT(A.t[id]))m.push(["k-t"+id,lab])})}
+  if(s===2){SQ.forEach(([id,,q])=>{if(!sOk(id))m.push(["k-"+id,q])});TQ.forEach(([id,,lab])=>{if(!okT(A.t[id]))m.push(["k-t"+id,lab])})}
   if(s===3)DQ.forEach(([id,q])=>{if(!okT(A.d[id]))m.push(["k-d"+id,q])});
   if(s===4&&(A.ag.length<4||A.ag.length>5))m.push(["agc","Elegí entre 4 y 5 acuerdos"]);
   if(s===5&&!okT(A.msg))m.push(["msgBox","Escribí tu mensaje"]);
@@ -439,9 +452,9 @@ function renderReport(){
   const worst=[...card].sort((a,b)=>b.score-a.score),best=[...card].sort((a,b)=>a.score-b.score);
   const all={g:0,y:0,r:0};card.forEach(k=>{all.g+=k.c.g;all.y+=k.c.y;all.r+=k.c.r});const T=all.g+all.y+all.r;
   // scrum
-  const sq=SQ.map(([id,gr,q])=>({id,gr,q,av:avgOf(vs,id),tav:TEAMS.map(t=>byT(t).length?avgOf(byT(t),id):null),d:[1,2,3,4,5].map(n=>vs.filter(v=>+v.s[id]===n).length)}));
+  const sq=SQ.map(([id,gr,q])=>({id,gr,q,av:avgOf(vs,id),tav:TEAMS.map(t=>byT(t).length?avgOf(byT(t),id):null),d:[1,2,3,4,5].map(n=>vs.filter(v=>+v.s[id]===n).length),na:vs.filter(v=>+v.s[id]===0).length}));
   const sqNoVal=sq.filter(x=>x.gr!=="Nuestros valores"),vals=sq.filter(x=>x.gr==="Nuestros valores");
-  const sLow=[...sqNoVal].sort((a,b)=>a.av-b.av).slice(0,3),sHigh=[...sqNoVal].sort((a,b)=>b.av-a.av).slice(0,3);
+  const sRank=sqNoVal.filter(x=>x.av>0);const sLow=[...sRank].sort((a,b)=>a.av-b.av).slice(0,3),sHigh=[...sRank].sort((a,b)=>b.av-a.av).slice(0,3);
   const vSort=[...vals].sort((a,b)=>b.av-a.av);
   // acuerdos
   const ag=AGR.map(([id,g,t])=>({id,g,t,n:vs.filter(v=>(v.ag||[]).includes(id)).length})).sort((a,b)=>b.n-a.n);
@@ -479,7 +492,7 @@ ${diffs.length?`<li><b>Donde más se diferencian los equipos:</b> ${list(diffs.m
 <div class="tm">${both?TEAMS.map((t,j)=>`${t.split(" ")[0]} ${k.gt[j]}%`).join(" · "):`${k.tt} votos`}</div></div>`).join("");
   // 4 scrum detalle
   let g="";
-  h+=`<h3>4. Scrum y valores</h3><p class="muted small" style="margin:0 0 4px">Promedio de 1 a 5. En violeta, debajo de 3.</p>`+sq.map(x=>(x.gr!==g?`<h4>${g=x.gr}</h4>`:"")+`<div class="srow"><div>${x.q}<div class="bar" style="height:10px;margin-top:5px">${x.d.map((c,k)=>c?`<span style="width:${pct(c,N)}%;background:${SC[k]}"></span>`:"").join("")}</div></div><div class="avg${x.av<3?" lo":""}">${f1(x.av)}</div><div class="tm">${both?TEAMS.map((t,j)=>`${t.split(" ")[0]} ${x.tav[j]==null?"–":f1(x.tav[j])}`).join(" · "):""}</div></div>`).join("");
+  h+=`<h3>4. Scrum y valores</h3><p class="muted small" style="margin:0 0 4px">Promedio de 1 a 5. En violeta, debajo de 3.</p>`+sq.map(x=>(x.gr!==g?`<h4>${g=x.gr}</h4>`:"")+`<div class="srow"><div>${x.q}<div class="bar" style="height:10px;margin-top:5px">${x.d.map((c,k)=>c?`<span style="width:${pct(c,x.d.reduce((a,b)=>a+b,0))}%;background:${SC[k]}"></span>`:"").join("")}</div>${x.na?`<span class="muted small">No aplica: ${x.na} ${x.na===1?"persona":"personas"}${filter==="Ambos"?" de "+NA_TEAM:""}</span>`:""}</div><div class="avg${x.av&&x.av<3?" lo":""}">${x.av?f1(x.av):"–"}</div><div class="tm">${both?TEAMS.map((t,j)=>`${t.split(" ")[0]} ${x.tav[j]==null?"–":f1(x.tav[j])}`).join(" · "):""}</div></div>`).join("");
   // 5 respuestas abiertas
   const ansList=(k,id)=>{const a=vs.map(v=>({x:(v[k]||{})[id],t:v.team})).filter(o=>okT(o.x));return `<ul class="ans">${a.map(o=>`<li>${esc(o.x)}${filter==="Ambos"?`<i>${esc(o.t)}</i>`:""}</li>`).join("")}</ul>`};
   h+=`<h3>5. ¿Cómo lo hacemos en Medicus?</h3>`+TQ.map(([id,after,lab])=>{const s=SQ.find(x=>x[0]===after);return `<h4>${lab===MQ?`${esc(s[2])}`:esc(lab)} <span class="muted small" style="font-weight:400">· promedio ${f1(avgOf(vs,after))}</span></h4>${ansList("t",id)}`}).join("");
